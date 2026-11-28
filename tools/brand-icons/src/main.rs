@@ -37,8 +37,8 @@ fn main() -> ExitCode {
     }
 }
 
-/// Checks every manifest entry and reads every glyph before drawing any, so a failed run writes nothing. Writes only
-/// `<name>.png` files.
+/// Checks every manifest entry, then draws every icon in memory before writing any, so a bad entry or glyph writes
+/// nothing. Writes only `<name>.png` files.
 fn run(package: &Path, manifest: &Path, template: &Path, out: &Path) -> Result<usize, String> {
     let entries = manifest::parse(&read(manifest)?).map_err(|e| format!("{}: {e}", manifest.display()))?;
     let catalogue = Catalogue::from_json(&read(&package.join("data/simple-icons.json"))?)?;
@@ -49,13 +49,18 @@ fn run(package: &Path, manifest: &Path, template: &Path, out: &Path) -> Result<u
     let template = fs::read(template).map_err(|e| format!("{}: {e}", template.display()))?;
     let brands = entries.iter().map(|entry| (entry.slug.as_str(), package.join(format!("icons/{}.svg", entry.slug)), entry.colour));
     let own = OWN_ICONS.iter().map(|&(name, colour)| (name, out.join(format!("{name}.svg")), colour));
-    let glyphs = brands.chain(own).map(|(name, svg, colour)| Ok((name, read(&svg)?, colour))).collect::<Result<Vec<_>, String>>()?;
-    for (name, svg, colour) in &glyphs {
-        let png = icon::drawn(svg, *colour, &template).map_err(|e| format!("{name}: {e}"))?;
+    let pngs = brands
+        .chain(own)
+        .map(|(name, svg, colour)| {
+            let png = icon::drawn(&read(&svg)?, colour, &template).map_err(|e| format!("{name}: {e}"))?;
+            Ok((name, png))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    for (name, png) in &pngs {
         let path = out.join(format!("{name}.png"));
         fs::write(&path, png).map_err(|e| format!("{}: {e}", path.display()))?;
     }
-    Ok(glyphs.len())
+    Ok(pngs.len())
 }
 
 fn read(path: &Path) -> Result<String, String> {

@@ -13,8 +13,8 @@ const GLYPH_MAX_SIDE: f32 = 26.0;
 /// centre because the template's bottom two rows are its shadow.
 const GLYPH_CENTRE: (f32, f32) = (16.0, 15.5);
 
-/// A brand icon as PNG bytes (B3.5): the template (32×32 RGBA8) tinted with the brand colour, the glyph centred on it in
-/// the colour's ink.
+/// A brand icon, or one of tabsmith's own, as PNG bytes (B3.5): the template (32×32 RGBA8) tinted with the colour, the
+/// glyph centred on it in the colour's ink.
 pub fn drawn(svg: &str, colour: Rgb, template: &[u8]) -> Result<Vec<u8>, String> {
     let expected = (SIZE * SIZE * 4) as usize;
     if template.len() != expected {

@@ -1,4 +1,5 @@
-# Draws the brand icons in assets/icons from simple-icons (see scripts/brand-icons.sh). A crate of its own, so that
+# Draws the brand icons in assets/icons from simple-icons, and tabsmith's own option flag from its SVG glyph (see
+# scripts/brand-icons.sh). A crate of its own, so that
 # building tabsmith never needs the rasteriser.
 [package]
 name = "brand-icons"

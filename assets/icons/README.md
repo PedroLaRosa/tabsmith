@@ -11,10 +11,11 @@ to 32×32 RGBA8, so the tint can be applied in code.
 
 ## The option flag
 
-`option.png`, the icon of option rows, is tabsmith's own: the flag in `option.svg`, drawn for tabsmith and under its
-licence, on the green of the Amazon Q `option` icon it replaces (a question mark). `just brand-icons` draws it as it
-draws a brand icon below (`OWN_ICONS` in `tools/brand-icons/src/main.rs`), and a test of that tool fails when the PNG
-and its glyph differ.
+`option.png`, the icon of option rows, replaces the Amazon Q `option` icon (a question mark). It is `template.png`
+(Amazon Q, Apache-2.0) tinted with that icon's green, `5ACC5B`, with tabsmith's own flag glyph from `option.svg`
+(drawn for tabsmith, MIT OR Apache-2.0) centred on it in white. `just brand-icons` draws it as it draws a brand icon
+below (`OWN_ICONS` in `tools/brand-icons/src/main.rs`), and a test of that tool fails when the PNG and its glyph
+differ.
 
 ## Brand icons from simple-icons
 
