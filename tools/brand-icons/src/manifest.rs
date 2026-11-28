@@ -21,18 +21,21 @@ pub fn parse(text: &str) -> Result<Vec<Entry>, String> {
         .collect()
 }
 
-/// The 42 PNGs taken from Amazon Q (B3.4): the tool writes `<slug>.png`, so a slug among these would overwrite one.
+/// The 41 PNGs taken from Amazon Q (B3.4): the tool writes `<slug>.png`, so a slug among these would overwrite one.
 const AMAZON_Q_ICONS: &[&str] = &[
     "alert", "android", "apple", "asterisk", "aws", "azure", "box", "carrot", "characters", "command", "commandkey",
     "commit", "cpu", "database", "discord", "docker", "file", "firebase", "flag", "folder", "gcloud", "gear", "git",
-    "github", "gitlab", "gradle", "heroku", "invite", "kubernetes", "netlify", "node", "npm", "okteto", "option",
-    "package", "slack", "string", "symlink", "template", "twitter", "vercel", "yarn",
+    "github", "gitlab", "gradle", "heroku", "invite", "kubernetes", "netlify", "node", "npm", "okteto", "package",
+    "slack", "string", "symlink", "template", "twitter", "vercel", "yarn",
 ];
 
 fn entry(line: &str) -> Result<Entry, String> {
     match line.split_whitespace().collect::<Vec<_>>()[..] {
         [slug, ..] if AMAZON_Q_ICONS.contains(&slug) => {
             Err(format!("{slug} is an Amazon Q icon in assets/icons, never redrawn"))
+        }
+        [slug, ..] if crate::OWN_ICONS.iter().any(|&(name, _)| name == slug) => {
+            Err(format!("{slug} is tabsmith's own icon, drawn from assets/icons/{slug}.svg"))
         }
         [slug, hex] => Ok(Entry { slug: slug.to_string(), colour: Rgb::from_hex(hex)?, guidelines_ok: false }),
         [slug, hex, "guidelines-ok"] => {
@@ -90,5 +93,14 @@ mod tests {
         let entries = parse(text);
 
         assert_eq!(entries, Err("line 3: docker is an Amazon Q icon in assets/icons, never redrawn".to_string()));
+    }
+
+    #[test]
+    fn should_refuse_an_icon_named_like_one_of_tabsmiths_own_icons() {
+        let text = "# header\npnpm F69220\noption 5ACC5B\n";
+
+        let entries = parse(text);
+
+        assert_eq!(entries, Err("line 3: option is tabsmith's own icon, drawn from assets/icons/option.svg".to_string()));
     }
 }
