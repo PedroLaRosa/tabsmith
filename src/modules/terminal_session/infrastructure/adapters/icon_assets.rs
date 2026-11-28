@@ -362,7 +362,8 @@ mod tests {
     #[test]
     fn should_render_every_icon_exactly_as_at_the_phase_8_start() {
         // The slot and the kitty transmission of every icon, hashed. Generated once at the phase8-start tag; a
-        // refactor may change how a value is produced (`icon_fingerprint`), never a value.
+        // refactor may change how a value is produced (`icon_fingerprint`), never a value. Changed on purpose since:
+        // `png option`, whose PNG was redrawn as a flag (`assets/icons/option.svg`).
         const EXPECTED: &[(&str, &str, u64)] = &[
             ("png alert", "direct", 0x7d404841b200a873),
             ("png alert", "tmux", 0x3fab539c2b7ca314),
@@ -430,8 +431,8 @@ mod tests {
             ("png npm", "tmux", 0xf6e6841dffa73746),
             ("png okteto", "direct", 0xb0ce18e6f8727ee4),
             ("png okteto", "tmux", 0x3c42ac60b0712e35),
-            ("png option", "direct", 0xaa4a361377415055),
-            ("png option", "tmux", 0x2f888629b0425fee),
+            ("png option", "direct", 0x9ee1ee3793cac397),
+            ("png option", "tmux", 0xbc0e9cb90f3605f0),
             ("png package", "direct", 0xfe35581fed847092),
             ("png package", "tmux", 0xa2127fc9bb4adfaa),
             ("png slack", "direct", 0xa37df088d4c7ba78),

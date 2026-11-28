@@ -9,9 +9,14 @@ mod icon;
 mod manifest;
 
 use catalogue::Catalogue;
+use colour::Rgb;
 use std::fs;
 use std::path::Path;
 use std::process::ExitCode;
+
+/// tabsmith's own icons, drawn like a brand from their glyph in the output dir, `<name>.svg` (drawn for tabsmith, so
+/// under its licence): (name, colour). `option` is a flag, on the green of the Amazon Q `option` it replaces.
+const OWN_ICONS: &[(&str, Rgb)] = &[("option", Rgb(0x5A, 0xCC, 0x5B))];
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -40,15 +45,40 @@ fn run(package: &Path, manifest: &Path, template: &Path, out: &Path) -> Result<u
         return Err(problems.join("\n"));
     }
     let template = fs::read(template).map_err(|e| format!("{}: {e}", template.display()))?;
-    for entry in &entries {
-        let svg = read(&package.join(format!("icons/{}.svg", entry.slug)))?;
-        let png = icon::drawn(&svg, entry.colour, &template).map_err(|e| format!("{}: {e}", entry.slug))?;
-        let path = out.join(format!("{}.png", entry.slug));
+    let brands = entries.iter().map(|entry| (entry.slug.as_str(), package.join(format!("icons/{}.svg", entry.slug)), entry.colour));
+    let own = OWN_ICONS.iter().map(|&(name, colour)| (name, out.join(format!("{name}.svg")), colour));
+    let glyphs = brands.chain(own).map(|(name, svg, colour)| Ok((name, read(&svg)?, colour))).collect::<Result<Vec<_>, String>>()?;
+    for (name, svg, colour) in &glyphs {
+        let png = icon::drawn(svg, *colour, &template).map_err(|e| format!("{name}: {e}"))?;
+        let path = out.join(format!("{name}.png"));
         fs::write(&path, png).map_err(|e| format!("{}: {e}", path.display()))?;
     }
-    Ok(entries.len())
+    Ok(glyphs.len())
 }
 
 fn read(path: &Path) -> Result<String, String> {
     fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn should_have_drawn_the_committed_own_icons_from_their_glyphs() {
+        let icons = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icons");
+        let template = fs::read(icons.join("template.rgba")).unwrap();
+
+        let stale: Vec<&str> = OWN_ICONS
+            .iter()
+            .filter(|&&(name, colour)| {
+                let glyph = fs::read_to_string(icons.join(format!("{name}.svg"))).ok();
+                let drawn = glyph.and_then(|svg| icon::drawn(&svg, colour, &template).ok());
+                drawn != fs::read(icons.join(format!("{name}.png"))).ok()
+            })
+            .map(|&(name, _)| name)
+            .collect();
+
+        assert_eq!(stale, Vec::<&str>::new(), "redraw them with `just brand-icons`");
+    }
 }
