@@ -167,11 +167,6 @@ pub(crate) fn tile_color(icon: IconId) -> Rgb {
     }
 }
 
-/// The colour of the character on the tile that stands for `icon`.
-pub(crate) fn tile_ink(icon: IconId) -> Rgb {
-    ink_on(tile_color(icon))
-}
-
 /// The colour of a character written on a `tile`: black on a light tile, white on a dark one, by the tile's perceived
 /// brightness (ITU-R BT.601 weights, 0–255).
 pub(crate) fn ink_on((r, g, b): Rgb) -> Rgb {
