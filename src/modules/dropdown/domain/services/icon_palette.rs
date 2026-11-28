@@ -39,7 +39,7 @@ const PALETTE: &[(&str, Rgb)] = &[
     ("node", (0xff, 0x40, 0x1e)),
     ("npm", (0xcb, 0x00, 0x00)),
     ("okteto", (0x00, 0xd1, 0xc9)),
-    ("option", (0x5a, 0xcc, 0x5b)),
+    ("option", (0x5c, 0x3b, 0xa6)),
     ("package", (0xd1, 0x39, 0x39)),
     ("slack", (0xff, 0xff, 0xff)),
     ("string", (0x39, 0xcf, 0xd1)),
@@ -167,13 +167,9 @@ pub(crate) fn tile_color(icon: IconId) -> Rgb {
     }
 }
 
-/// The colour of the character on the tile that stands for `icon`, as its PNG inks its glyph: the option flag is black
-/// (9.2:1 on its green, WCAG AAA, where white is 2.1:1), every other tile goes by `ink_on`.
+/// The colour of the character on the tile that stands for `icon`.
 pub(crate) fn tile_ink(icon: IconId) -> Rgb {
-    match icon {
-        IconId::Png(index) if ICON_NAMES[index] == "option" => (0, 0, 0),
-        _ => ink_on(tile_color(icon)),
-    }
+    ink_on(tile_color(icon))
 }
 
 /// The colour of a character written on a `tile`: black on a light tile, white on a dark one, by the tile's perceived

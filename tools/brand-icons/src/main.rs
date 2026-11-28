@@ -16,9 +16,9 @@ use std::path::Path;
 use std::process::ExitCode;
 
 /// tabsmith's own icons, drawn like a brand from their glyph in the output dir, `<name>.svg` (drawn for tabsmith, so
-/// under its licence): (name, colour, ink). Their ink is chosen for WCAG AAA contrast (7:1) rather than by `Rgb::ink`:
-/// `option` is a black flag (9.2:1) on the green of the Amazon Q `option` it replaces, where white is 2.1:1.
-const OWN_ICONS: &[(&str, Rgb, Rgb)] = &[("option", Rgb(0x5A, 0xCC, 0x5B), Rgb(0, 0, 0))];
+/// under its licence): (name, colour, ink), both chosen for WCAG AAA contrast (7:1). `option` is a white flag on purple,
+/// 8.1:1.
+const OWN_ICONS: &[(&str, Rgb, Rgb)] = &[("option", Rgb(0x5C, 0x3B, 0xA6), Rgb(0xFF, 0xFF, 0xFF))];
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();

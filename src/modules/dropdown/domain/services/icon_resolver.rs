@@ -258,12 +258,12 @@ mod tests {
     }
 
     #[test]
-    fn should_write_the_option_mark_in_black_on_its_green_as_its_flag_without_images() {
+    fn should_write_the_option_mark_in_white_on_its_purple_as_its_flag_without_images() {
         let all = item("--all", SuggestionKind::Option, "");
 
         let shown = slot(&all, None, GraphicsSupport::Off);
 
-        assert_eq!((shown.tile_color(), shown.tile_ink()), (Some((0x5a, 0xcc, 0x5b)), Some((0, 0, 0))));
+        assert_eq!((shown.tile_color(), shown.tile_ink()), (Some((0x5c, 0x3b, 0xa6)), Some((0xff, 0xff, 0xff))));
     }
 
     #[test]
@@ -299,7 +299,7 @@ mod tests {
             tiles,
             [
                 tile(" >", (0x88, 0x39, 0xd1)),
-                tile(" -", (0x5a, 0xcc, 0x5b)),
+                tile(" -", (0x5c, 0x3b, 0xa6)),
                 tile(" *", (0x64, 0x9b, 0xc9)),
                 tile(" *", (0x62, 0x8d, 0xad)),
                 tile(" f", (0x64, 0x74, 0x8b)),
