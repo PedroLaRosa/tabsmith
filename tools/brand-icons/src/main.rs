@@ -16,8 +16,9 @@ use std::path::Path;
 use std::process::ExitCode;
 
 /// tabsmith's own icons, drawn like a brand from their glyph in the output dir, `<name>.svg` (drawn for tabsmith, so
-/// under its licence): (name, colour). `option` is a flag, on the green of the Amazon Q `option` it replaces.
-const OWN_ICONS: &[(&str, Rgb)] = &[("option", Rgb(0x5A, 0xCC, 0x5B))];
+/// under its licence): (name, colour, ink). Their ink is chosen for WCAG AAA contrast (7:1) rather than by `Rgb::ink`:
+/// `option` is a black flag (9.2:1) on the green of the Amazon Q `option` it replaces, where white is 2.1:1.
+const OWN_ICONS: &[(&str, Rgb, Rgb)] = &[("option", Rgb(0x5A, 0xCC, 0x5B), Rgb(0, 0, 0))];
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -47,12 +48,14 @@ fn run(package: &Path, manifest: &Path, template: &Path, out: &Path) -> Result<u
         return Err(problems.join("\n"));
     }
     let template = fs::read(template).map_err(|e| format!("{}: {e}", template.display()))?;
-    let brands = entries.iter().map(|entry| (entry.slug.as_str(), package.join(format!("icons/{}.svg", entry.slug)), entry.colour));
-    let own = OWN_ICONS.iter().map(|&(name, colour)| (name, out.join(format!("{name}.svg")), colour));
+    let brands = entries.iter().map(|entry| {
+        (entry.slug.as_str(), package.join(format!("icons/{}.svg", entry.slug)), entry.colour, entry.colour.ink())
+    });
+    let own = OWN_ICONS.iter().map(|&(name, colour, ink)| (name, out.join(format!("{name}.svg")), colour, ink));
     let pngs = brands
         .chain(own)
-        .map(|(name, svg, colour)| {
-            let png = icon::drawn(&read(&svg)?, colour, &template).map_err(|e| format!("{name}: {e}"))?;
+        .map(|(name, svg, colour, ink)| {
+            let png = icon::drawn(&read(&svg)?, colour, ink, &template).map_err(|e| format!("{name}: {e}"))?;
             Ok((name, png))
         })
         .collect::<Result<Vec<_>, String>>()?;
@@ -78,12 +81,12 @@ mod tests {
 
         let stale: Vec<&str> = OWN_ICONS
             .iter()
-            .filter(|&&(name, colour)| {
+            .filter(|&&(name, colour, ink)| {
                 let glyph = fs::read_to_string(icons.join(format!("{name}.svg"))).ok();
-                let drawn = glyph.and_then(|svg| icon::drawn(&svg, colour, &template).ok());
+                let drawn = glyph.and_then(|svg| icon::drawn(&svg, colour, ink, &template).ok());
                 drawn != fs::read(icons.join(format!("{name}.png"))).ok()
             })
-            .map(|&(name, _)| name)
+            .map(|&(name, ..)| name)
             .collect();
 
         assert_eq!(stale, Vec::<&str>::new(), "redraw them with `just brand-icons`");

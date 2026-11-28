@@ -14,14 +14,14 @@ const GLYPH_MAX_SIDE: f32 = 26.0;
 const GLYPH_CENTRE: (f32, f32) = (16.0, 15.5);
 
 /// A brand icon, or one of tabsmith's own, as PNG bytes (B3.5): the template (32×32 RGBA8) tinted with the colour, the
-/// glyph centred on it in the colour's ink.
-pub fn drawn(svg: &str, colour: Rgb, template: &[u8]) -> Result<Vec<u8>, String> {
+/// glyph centred on it in `ink`.
+pub fn drawn(svg: &str, colour: Rgb, ink: Rgb, template: &[u8]) -> Result<Vec<u8>, String> {
     let expected = (SIZE * SIZE * 4) as usize;
     if template.len() != expected {
         return Err(format!("the template is {} bytes, not 32×32 RGBA8 ({expected})", template.len()));
     }
     let square = tinted(template, colour);
-    let icon = painted(&square, &glyph_coverage(svg)?, colour.ink());
+    let icon = painted(&square, &glyph_coverage(svg)?, ink);
     Ok(encoded(&icon, SIZE))
 }
 
@@ -179,7 +179,7 @@ mod tests {
         let square_glyph = r#"<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 2h20v20H2z"/></svg>"#;
         let white_template = [255; 32 * 32 * 4];
 
-        let png = drawn(square_glyph, Rgb(0xF6, 0x92, 0x20), &white_template).unwrap();
+        let png = drawn(square_glyph, Rgb(0xF6, 0x92, 0x20), Rgb(0, 0, 0), &white_template).unwrap();
 
         let pixels = decoded(&png);
         let at = |x: usize, y: usize| &pixels[(y * 32 + x) * 4..][..4];
@@ -191,9 +191,44 @@ mod tests {
         let square_glyph = r#"<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 2h20v20H2z"/></svg>"#;
         let short_template = [255; 16 * 16 * 4];
 
-        let png = drawn(square_glyph, Rgb(0xF6, 0x92, 0x20), &short_template);
+        let png = drawn(square_glyph, Rgb(0xF6, 0x92, 0x20), Rgb(0, 0, 0), &short_template);
 
         assert_eq!(png, Err("the template is 1024 bytes, not 32×32 RGBA8 (4096)".to_string()));
+    }
+
+    #[test]
+    fn should_ink_the_committed_own_glyphs_at_wcag_aaa_contrast_on_their_square() {
+        let icons = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icons");
+        let template = std::fs::read(icons.join("template.rgba")).unwrap();
+
+        let lowest: Vec<(&str, f64)> = crate::OWN_ICONS
+            .iter()
+            .map(|&(name, colour, ..)| {
+                let svg = std::fs::read_to_string(icons.join(format!("{name}.svg"))).unwrap();
+                let png = decoded(&std::fs::read(icons.join(format!("{name}.png"))).unwrap());
+                let square = tinted(&template, colour);
+                let ratios = png.chunks_exact(4).zip(square.chunks_exact(4)).zip(glyph_coverage(&svg).unwrap());
+                let inked = ratios.filter(|&(_, coverage)| coverage == 255).map(|((ink, under), _)| contrast(ink, under));
+                (name, inked.fold(f64::INFINITY, f64::min))
+            })
+            .collect();
+
+        assert!(lowest.iter().all(|&(_, ratio)| ratio >= 7.0), "below 7:1: {lowest:?}");
+    }
+
+    /// The WCAG 2 contrast ratio of two RGBA pixels' colours, from 1 to 21.
+    fn contrast(a: &[u8], b: &[u8]) -> f64 {
+        let linear = |c: u8| {
+            let c = f64::from(c) / 255.0;
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        let luminance = |p: &[u8]| 0.2126 * linear(p[0]) + 0.7152 * linear(p[1]) + 0.0722 * linear(p[2]);
+        let (la, lb) = (luminance(a), luminance(b));
+        (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
     }
 
     fn decoded(png: &[u8]) -> Vec<u8> {

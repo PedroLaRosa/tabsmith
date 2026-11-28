@@ -34,7 +34,7 @@ fn entry(line: &str) -> Result<Entry, String> {
         [slug, ..] if AMAZON_Q_ICONS.contains(&slug) => {
             Err(format!("{slug} is an Amazon Q icon in assets/icons, never redrawn"))
         }
-        [slug, ..] if crate::OWN_ICONS.iter().any(|&(name, _)| name == slug) => {
+        [slug, ..] if crate::OWN_ICONS.iter().any(|&(name, ..)| name == slug) => {
             Err(format!("{slug} is tabsmith's own icon, drawn from assets/icons/{slug}.svg"))
         }
         [slug, hex] => Ok(Entry { slug: slug.to_string(), colour: Rgb::from_hex(hex)?, guidelines_ok: false }),

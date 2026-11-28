@@ -2357,7 +2357,7 @@ List row for item `s` (selected row uses selected colours):
   image: subcommand `command`, option `option`, arg `box`, auto-execute `carrot`, file `file`, folder `folder`,
   shortcut `💡` and mixin `➡` on tinted templates, history `📚`.
   PNGs live in `assets/icons` (see its README): 42 from Amazon Q, whose `option` (a question mark) tabsmith has redrawn
-  as a white flag on the same green, then the brand icons drawn from simple-icons, whose
+  as a black flag on the same green (9.2:1, WCAG AAA; white was 2.1:1), then the brand icons drawn from simple-icons, whose
   image ids follow (no earlier id moves; all stay below 256). Each image is transmitted once (`a=t`), placed every frame over the
   slot (`a=p`, `z=-1`, under the text) and removed by the clear (`a=d,d=a`).
   Inside tmux each image goes through the passthrough (`ESC P tmux; … ESC \`, ESC doubled) with a 2×1 virtual
