@@ -526,7 +526,7 @@ ponytail: no lock, a line another session appends in between is lost).
 | `modules/diagnostics/` | Checks and the run loop (`doctor`, §2.8), the `diagnostic` report and `debug logs` (§2.10). |
 | `modules/self_update/` | The native install's update (§2.10, D50–D52): `UpdateTabsmithUseCase` with a `Manual` (`update`) or `Scheduled` (background) trigger; release assets, `SHA256SUMS` parsing, the install location and the daily schedule in `domain/`; ports for the release channel (`GithubReleaseChannel`, ureq), SHA-256 and the ed25519 checksum signature (ring), and the executable (`FileInstalledExecutable`); the `update-check` marker repository; the `update` command and `start_background_update`. |
 | `shell/` (repo root) | `pre.sh`, `post.zsh`, `post.bash`, `pre.fish`, `post.fish`, `pre.ps1`, `post.ps1`. |
-| `assets/` (repo root) | `specs.tar.zst`, `SPECS_VERSION`, `SPECS_LICENSE` (MIT, Hercules Labs). THIRD_PARTY notices (semver ISC, yaml ISC, strip-json-comments MIT): not shipped yet. `icons/`: the row icons (§7.4.2): 42 Amazon Q PNGs (Apache-2.0), `template.rgba`, and the brand icons drawn from simple-icons (CC0-1.0, pinned in `scripts/brand-icons.sh`) by `just brand-icons`, listed with their colours in `simple-icons.txt`. The drawing tool is its own crate, `tools/brand-icons`, so building tabsmith never needs it; the PNGs are committed. |
+| `assets/` (repo root) | `specs.tar.zst`, `SPECS_VERSION`, `SPECS_LICENSE` (MIT, Hercules Labs). THIRD_PARTY notices (semver ISC, yaml ISC, strip-json-comments MIT): not shipped yet. `icons/`: the row icons (§7.4.2): 41 Amazon Q PNGs (Apache-2.0), `template.rgba`, tabsmith's own `option` flag (drawn from `option.svg`), and the brand icons drawn from simple-icons (CC0-1.0, pinned in `scripts/brand-icons.sh`), both by `just brand-icons`, the brands listed with their colours in `simple-icons.txt`. The drawing tool is its own crate, `tools/brand-icons`, so building tabsmith never needs it; the PNGs are committed. |
 
 Each module is a vertical slice; a folder exists only when it has content:
 
@@ -2356,7 +2356,8 @@ List row for item `s` (selected row uses selected colours):
   tinted by `scale_u8` (`a·b/256` per channel, alpha kept) with the badge in white. Otherwise the row type's
   image: subcommand `command`, option `option`, arg `box`, auto-execute `carrot`, file `file`, folder `folder`,
   shortcut `💡` and mixin `➡` on tinted templates, history `📚`.
-  PNGs live in `assets/icons` (see its README): 42 from Amazon Q, then the brand icons drawn from simple-icons, whose
+  PNGs live in `assets/icons` (see its README): 42 from Amazon Q, whose `option` (a question mark) tabsmith has redrawn
+  as a white flag on the same green, then the brand icons drawn from simple-icons, whose
   image ids follow (no earlier id moves; all stay below 256). Each image is transmitted once (`a=t`), placed every frame over the
   slot (`a=p`, `z=-1`, under the text) and removed by the clear (`a=d,d=a`).
   Inside tmux each image goes through the passthrough (`ESC P tmux; … ESC \`, ESC doubled) with a 2×1 virtual

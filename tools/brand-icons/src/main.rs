@@ -1,5 +1,6 @@
 //! Draws the brand icons listed in `assets/icons/simple-icons.txt` from a simple-icons package, in the style of the
-//! Amazon Q icons next to them. Run it through `scripts/brand-icons.sh` (`just brand-icons`), which pins the version.
+//! Amazon Q icons next to them, and tabsmith's own icons (`OWN_ICONS`) the same way. Run it through
+//! `scripts/brand-icons.sh` (`just brand-icons`), which pins the version.
 //!
 //! Usage: brand-icons <simple-icons package dir> <manifest> <template.rgba> <output dir>
 
@@ -26,7 +27,7 @@ fn main() -> ExitCode {
     };
     match run(Path::new(package), Path::new(manifest), Path::new(template), Path::new(out)) {
         Ok(count) => {
-            println!("drew {count} brand icons into {out}");
+            println!("drew {count} icons into {out}");
             ExitCode::SUCCESS
         }
         Err(problem) => {
@@ -36,7 +37,8 @@ fn main() -> ExitCode {
     }
 }
 
-/// Checks every manifest entry before drawing any, so a failed run writes nothing. Writes only `<slug>.png` files.
+/// Checks every manifest entry and reads every glyph before drawing any, so a failed run writes nothing. Writes only
+/// `<name>.png` files.
 fn run(package: &Path, manifest: &Path, template: &Path, out: &Path) -> Result<usize, String> {
     let entries = manifest::parse(&read(manifest)?).map_err(|e| format!("{}: {e}", manifest.display()))?;
     let catalogue = Catalogue::from_json(&read(&package.join("data/simple-icons.json"))?)?;

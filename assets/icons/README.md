@@ -2,12 +2,19 @@
 
 ## Amazon Q icons
 
-The 42 PNGs not listed in `simple-icons.txt` are the autocomplete icons of
+The 41 PNGs not listed in `simple-icons.txt`, `option.png` aside, are the autocomplete icons of
 [aws/amazon-q-developer-cli-autocomplete](https://github.com/aws/amazon-q-developer-cli-autocomplete), used under its
 Apache-2.0 licence (<https://www.apache.org/licenses/LICENSE-2.0>).
 
 Changes made to them: `file` and `folder` are resized to 32×32 with `sips`. `template.rgba` is `template.png` decoded
 to 32×32 RGBA8, so the tint can be applied in code.
+
+## The option flag
+
+`option.png`, the icon of option rows, is tabsmith's own: the flag in `option.svg`, drawn for tabsmith and under its
+licence, on the green of the Amazon Q `option` icon it replaces (a question mark). `just brand-icons` draws it as it
+draws a brand icon below (`OWN_ICONS` in `tools/brand-icons/src/main.rs`), and a test of that tool fails when the PNG
+and its glyph differ.
 
 ## Brand icons from simple-icons
 

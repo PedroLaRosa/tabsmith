@@ -1,5 +1,6 @@
 #!/bin/sh
-# Draw the brand icons listed in assets/icons/simple-icons.txt from simple-icons, pinned below, into assets/icons.
+# Draw the brand icons listed in assets/icons/simple-icons.txt from simple-icons, pinned below, into assets/icons, and
+# tabsmith's own icons (option.png) from their SVG glyphs there.
 # Usage: scripts/brand-icons.sh   (the Amazon Q PNGs are never touched; a second run changes nothing)
 set -eu
 cd "$(dirname "$0")/.."

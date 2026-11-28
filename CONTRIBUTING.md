@@ -45,7 +45,8 @@ just test           # cargo test --locked
 | `just install`                 | Install your build into `~/.cargo/bin`                                     |
 | `just update-specs [version]`  | Re-bundle `@tabsmith/autocomplete-specs` (default: `assets/SPECS_VERSION`) |
 | `just refresh-specs [version]` | Re-bundle the specs, check they load, then install the rebuilt binary      |
-| `just brand-icons`             | Draw the brand icons in `assets/icons/simple-icons.txt` from simple-icons  |
+| `just brand-icons`             | Draw the brand icons in `assets/icons/simple-icons.txt` from simple-icons, |
+|                                | and the option flag from `assets/icons/option.svg`                         |
 
 Builds use `--locked`: if you change a dependency, commit the updated `Cargo.lock`.
 

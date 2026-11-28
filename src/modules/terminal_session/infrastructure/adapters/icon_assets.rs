@@ -1,6 +1,6 @@
-//! The embedded icon pixels (origin and licence in `assets/icons/README.md`): the 42 Amazon Q PNGs and the brand icons
-//! drawn from simple-icons, in the order of `ICON_NAMES`,
-//! and the template the badge colours tint.
+//! The embedded icon pixels (origin and licence in `assets/icons/README.md`): the 42 Amazon Q PNGs (`option` redrawn
+//! as tabsmith's flag) and the brand icons drawn from simple-icons, in the order of `ICON_NAMES`, and the template the
+//! badge colours tint.
 
 use crate::modules::dropdown::domain::value_objects::icon_id::IconId;
 use crate::modules::terminal_session::infrastructure::adapters::kitty_graphics::{KittyImage, KittyPixels};
