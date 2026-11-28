@@ -2,14 +2,14 @@ use crate::modules::dropdown::domain::value_objects::icon_id::IconId;
 use crate::modules::dropdown::domain::value_objects::rgb::Rgb;
 
 /// The icon slot of a row: `text` is two columns wide for every row kind (a spec badge is stored as given); `image` (kitty only) covers it, under the text;
-/// without images, `tile` is the colour the two cells are filled with.
+/// without images, `tile` is the colour the two cells are filled with and the ink the text is written in on it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct IconSlot {
     text: String,
     image: Option<IconId>,
     /// Badge text is drawn white.
     badge: bool,
-    tile: Option<Rgb>,
+    tile: Option<(Rgb, Rgb)>,
 }
 
 impl IconSlot {
@@ -22,13 +22,13 @@ impl IconSlot {
         }
     }
 
-    /// Two cells of `text` on a tile of colour `tile`, for terminals without images.
-    pub(crate) fn tile(text: String, tile: Rgb) -> Self {
+    /// Two cells of `text` in `ink` on a tile of colour `tile`, for terminals without images.
+    pub(crate) fn tile(text: String, tile: Rgb, ink: Rgb) -> Self {
         Self {
             text,
             image: None,
             badge: false,
-            tile: Some(tile),
+            tile: Some((tile, ink)),
         }
     }
 
@@ -45,7 +45,11 @@ impl IconSlot {
     }
 
     pub(crate) fn tile_color(&self) -> Option<Rgb> {
-        self.tile
+        self.tile.map(|(colour, _)| colour)
+    }
+
+    pub(crate) fn tile_ink(&self) -> Option<Rgb> {
+        self.tile.map(|(_, ink)| ink)
     }
 }
 
@@ -74,7 +78,7 @@ mod tests {
     fn should_hold_the_text_and_colour_of_a_tile() {
         let git_red = (0xff, 0x40, 0x1e);
 
-        let tile = IconSlot::tile(" >".to_string(), git_red);
+        let tile = IconSlot::tile(" >".to_string(), git_red, (0xff, 0xff, 0xff));
 
         assert_eq!((tile.text(), tile.image(), tile.tile_color()), (" >", None, Some(git_red)));
     }

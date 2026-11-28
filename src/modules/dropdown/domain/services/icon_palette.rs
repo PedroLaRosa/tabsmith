@@ -167,6 +167,15 @@ pub(crate) fn tile_color(icon: IconId) -> Rgb {
     }
 }
 
+/// The colour of the character on the tile that stands for `icon`, as its PNG inks its glyph: the option flag is black
+/// (9.2:1 on its green, WCAG AAA, where white is 2.1:1), every other tile goes by `ink_on`.
+pub(crate) fn tile_ink(icon: IconId) -> Rgb {
+    match icon {
+        IconId::Png(index) if ICON_NAMES[index] == "option" => (0, 0, 0),
+        _ => ink_on(tile_color(icon)),
+    }
+}
+
 /// The colour of a character written on a `tile`: black on a light tile, white on a dark one, by the tile's perceived
 /// brightness (ITU-R BT.601 weights, 0–255).
 pub(crate) fn ink_on((r, g, b): Rgb) -> Rgb {

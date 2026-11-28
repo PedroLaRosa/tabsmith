@@ -3,7 +3,7 @@
 
 use crate::modules::completion::domain::value_objects::suggestion::Suggestion;
 use crate::modules::dropdown::domain::services::brand_catalog::brand_icon;
-use crate::modules::dropdown::domain::services::icon_palette::{tile_color, HISTORY_TILE};
+use crate::modules::dropdown::domain::services::icon_palette::{ink_on, tile_color, tile_ink, HISTORY_TILE};
 use crate::modules::dropdown::domain::services::text_fitting::width;
 use crate::modules::dropdown::domain::value_objects::graphics_support::GraphicsSupport;
 use crate::modules::dropdown::domain::value_objects::icon_id::{placeholders, IconId, ICON_NAMES};
@@ -73,9 +73,9 @@ fn type_image(kind: SuggestionKind, brand: Option<&str>) -> IconSlot {
 fn tile_slot(shown: &IconSlot, kind: SuggestionKind) -> IconSlot {
     let mark = format!(" {}", kind_mark(kind));
     match shown.image() {
-        Some(icon) => IconSlot::tile(mark, tile_color(icon)),
+        Some(icon) => IconSlot::tile(mark, tile_color(icon), tile_ink(icon)),
         // Only history rows draw no image (their 📚 is text).
-        None => IconSlot::tile(mark, HISTORY_TILE),
+        None => IconSlot::tile(mark, HISTORY_TILE, ink_on(HISTORY_TILE)),
     }
 }
 
@@ -255,6 +255,15 @@ mod tests {
         let shown = slot(&checkout, Some("git"), GraphicsSupport::Off);
 
         assert_eq!((shown.text(), shown.tile_color()), (" >", Some((0xff, 0x40, 0x1e))));
+    }
+
+    #[test]
+    fn should_write_the_option_mark_in_black_on_its_green_as_its_flag_without_images() {
+        let all = item("--all", SuggestionKind::Option, "");
+
+        let shown = slot(&all, None, GraphicsSupport::Off);
+
+        assert_eq!((shown.tile_color(), shown.tile_ink()), (Some((0x5a, 0xcc, 0x5b)), Some((0, 0, 0))));
     }
 
     #[test]
