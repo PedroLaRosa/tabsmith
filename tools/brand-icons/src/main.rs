@@ -23,10 +23,17 @@ const OWN_ICONS: &[(&str, Rgb, Rgb)] = &[("option", Rgb(0x5C, 0x3B, 0xA6), Rgb(0
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [package, manifest, template, out] = &args[..] else {
-        eprintln!("usage: brand-icons <simple-icons package dir> <manifest> <template.rgba> <output dir>");
+        eprintln!(
+            "usage: brand-icons <simple-icons package dir> <manifest> <template.rgba> <output dir>"
+        );
         return ExitCode::from(2);
     };
-    match run(Path::new(package), Path::new(manifest), Path::new(template), Path::new(out)) {
+    match run(
+        Path::new(package),
+        Path::new(manifest),
+        Path::new(template),
+        Path::new(out),
+    ) {
         Ok(count) => {
             println!("drew {count} icons into {out}");
             ExitCode::SUCCESS
@@ -41,21 +48,33 @@ fn main() -> ExitCode {
 /// Checks every manifest entry, then draws every icon in memory before writing any, so a bad entry or glyph writes
 /// nothing. Writes only `<name>.png` files.
 fn run(package: &Path, manifest: &Path, template: &Path, out: &Path) -> Result<usize, String> {
-    let entries = manifest::parse(&read(manifest)?).map_err(|e| format!("{}: {e}", manifest.display()))?;
+    let entries =
+        manifest::parse(&read(manifest)?).map_err(|e| format!("{}: {e}", manifest.display()))?;
     let catalogue = Catalogue::from_json(&read(&package.join("data/simple-icons.json"))?)?;
-    let problems: Vec<String> = entries.iter().filter_map(|entry| catalogue.check(entry).err()).collect();
+    let problems: Vec<String> = entries
+        .iter()
+        .filter_map(|entry| catalogue.check(entry).err())
+        .collect();
     if !problems.is_empty() {
         return Err(problems.join("\n"));
     }
     let template = fs::read(template).map_err(|e| format!("{}: {e}", template.display()))?;
     let brands = entries.iter().map(|entry| {
-        (entry.slug.as_str(), package.join(format!("icons/{}.svg", entry.slug)), entry.colour, entry.colour.ink())
+        (
+            entry.slug.as_str(),
+            package.join(format!("icons/{}.svg", entry.slug)),
+            entry.colour,
+            entry.colour.ink(),
+        )
     });
-    let own = OWN_ICONS.iter().map(|&(name, colour, ink)| (name, out.join(format!("{name}.svg")), colour, ink));
+    let own = OWN_ICONS
+        .iter()
+        .map(|&(name, colour, ink)| (name, out.join(format!("{name}.svg")), colour, ink));
     let pngs = brands
         .chain(own)
         .map(|(name, svg, colour, ink)| {
-            let png = icon::drawn(&read(&svg)?, colour, ink, &template).map_err(|e| format!("{name}: {e}"))?;
+            let png = icon::drawn(&read(&svg)?, colour, ink, &template)
+                .map_err(|e| format!("{name}: {e}"))?;
             Ok((name, png))
         })
         .collect::<Result<Vec<_>, String>>()?;
@@ -89,6 +108,10 @@ mod tests {
             .map(|&(name, ..)| name)
             .collect();
 
-        assert_eq!(stale, Vec::<&str>::new(), "redraw them with `just brand-icons`");
+        assert_eq!(
+            stale,
+            Vec::<&str>::new(),
+            "redraw them with `just brand-icons`"
+        );
     }
 }

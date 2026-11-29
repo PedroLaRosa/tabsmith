@@ -225,7 +225,10 @@ mod tests {
 
     #[test]
     fn should_give_every_icon_a_colour() {
-        let uncoloured: Vec<_> = ICON_NAMES.iter().filter(|name| icon_color(name).is_none()).collect();
+        let uncoloured: Vec<_> = ICON_NAMES
+            .iter()
+            .filter(|name| icon_color(name).is_none())
+            .collect();
 
         assert_eq!(uncoloured, Vec::<&&str>::new());
     }

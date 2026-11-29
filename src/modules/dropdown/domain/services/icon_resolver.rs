@@ -180,7 +180,8 @@ mod tests {
 
     #[test]
     fn should_keep_a_spec_emoji_over_the_brand() {
-        let branch = item("main", SuggestionKind::Arg, "").with_icon(Some("\u{2b50}\u{fe0f}".into()));
+        let branch =
+            item("main", SuggestionKind::Arg, "").with_icon(Some("\u{2b50}\u{fe0f}".into()));
 
         let shown = slot(&branch, Some("git"), GraphicsSupport::Direct);
 
@@ -189,7 +190,8 @@ mod tests {
 
     #[test]
     fn should_keep_a_named_spec_icon_over_the_brand() {
-        let warning = item("x", SuggestionKind::Subcommand, "").with_icon(Some("fig://icon?type=alert".into()));
+        let warning = item("x", SuggestionKind::Subcommand, "")
+            .with_icon(Some("fig://icon?type=alert".into()));
 
         let icon = slot(&warning, Some("git"), GraphicsSupport::Direct).image();
 
@@ -198,10 +200,12 @@ mod tests {
 
     #[test]
     fn should_show_the_brand_when_the_spec_icon_cannot_be_drawn() {
-        let row = |icon: &str| item("x", SuggestionKind::Subcommand, "").with_icon(Some(icon.into()));
+        let row =
+            |icon: &str| item("x", SuggestionKind::Subcommand, "").with_icon(Some(icon.into()));
         let narrow_emoji_and_remote_url = [row("\u{2699}\u{fe0f}"), row("https://fig.io/x.png")];
 
-        let icons = narrow_emoji_and_remote_url.map(|it| slot(&it, Some("git"), GraphicsSupport::Direct).image());
+        let icons = narrow_emoji_and_remote_url
+            .map(|it| slot(&it, Some("git"), GraphicsSupport::Direct).image());
 
         assert_eq!(icons, [png("git"); 2]);
     }
@@ -222,7 +226,8 @@ mod tests {
             .into_iter()
             .filter(|&kind| {
                 let row = item("x", kind, "");
-                slot(&row, Some("git"), GraphicsSupport::Direct) != slot(&row, None, GraphicsSupport::Direct)
+                slot(&row, Some("git"), GraphicsSupport::Direct)
+                    != slot(&row, None, GraphicsSupport::Direct)
             })
             .collect();
 
@@ -245,7 +250,10 @@ mod tests {
 
         let shown = slot(&checkout, Some("git"), GraphicsSupport::Tmux);
 
-        assert_eq!((shown.text(), shown.image()), (placeholders(git.value()).as_str(), Some(git)));
+        assert_eq!(
+            (shown.text(), shown.image()),
+            (placeholders(git.value()).as_str(), Some(git))
+        );
     }
 
     #[test]
@@ -254,7 +262,10 @@ mod tests {
 
         let shown = slot(&checkout, Some("git"), GraphicsSupport::Off);
 
-        assert_eq!((shown.text(), shown.tile_color()), (" >", Some((0xff, 0x40, 0x1e))));
+        assert_eq!(
+            (shown.text(), shown.tile_color()),
+            (" >", Some((0xff, 0x40, 0x1e)))
+        );
     }
 
     #[test]
@@ -263,7 +274,10 @@ mod tests {
 
         let shown = slot(&earlier, None, GraphicsSupport::Off);
 
-        assert_eq!((shown.text(), shown.tile_color()), (" h", Some((0x8e, 0x8e, 0x93))));
+        assert_eq!(
+            (shown.text(), shown.tile_color()),
+            (" h", Some((0x8e, 0x8e, 0x93)))
+        );
     }
 
     #[test]
@@ -308,21 +322,29 @@ mod tests {
 
         let shown = slot(&sub, Some("mytool"), GraphicsSupport::Off);
 
-        assert_eq!((shown.text(), shown.tile_color()), (" >", Some((0x88, 0x39, 0xd1))));
+        assert_eq!(
+            (shown.text(), shown.tile_color()),
+            (" >", Some((0x88, 0x39, 0xd1)))
+        );
     }
 
     #[test]
     fn should_fill_the_slot_with_the_colour_of_a_named_spec_icon_without_images() {
-        let deploy = item("deploy", SuggestionKind::Arg, "").with_icon(Some("fig://icon?type=aws".into()));
+        let deploy =
+            item("deploy", SuggestionKind::Arg, "").with_icon(Some("fig://icon?type=aws".into()));
 
         let shown = slot(&deploy, Some("git"), GraphicsSupport::Off);
 
-        assert_eq!((shown.text(), shown.tile_color()), (" *", Some((0xff, 0x9c, 0x07))));
+        assert_eq!(
+            (shown.text(), shown.tile_color()),
+            (" *", Some((0xff, 0x9c, 0x07)))
+        );
     }
 
     #[test]
     fn should_fill_the_slot_with_the_template_colour_and_drop_the_badge_without_images() {
-        let hot = item("hot", SuggestionKind::Arg, "").with_icon(Some("fig://template?color=2ecc71&badge=\u{1f525}".into()));
+        let hot = item("hot", SuggestionKind::Arg, "")
+            .with_icon(Some("fig://template?color=2ecc71&badge=\u{1f525}".into()));
 
         let shown = slot(&hot, None, GraphicsSupport::Off);
 
@@ -334,7 +356,8 @@ mod tests {
 
     #[test]
     fn should_keep_a_wide_spec_emoji_as_text_without_a_tile_without_images() {
-        let branch = item("main", SuggestionKind::Arg, "").with_icon(Some("\u{2b50}\u{fe0f}".into()));
+        let branch =
+            item("main", SuggestionKind::Arg, "").with_icon(Some("\u{2b50}\u{fe0f}".into()));
 
         let shown = slot(&branch, Some("git"), GraphicsSupport::Off);
 
@@ -343,11 +366,15 @@ mod tests {
 
     #[test]
     fn should_show_the_brand_tile_when_the_spec_icon_cannot_be_drawn_without_images() {
-        let gear = item("x", SuggestionKind::Subcommand, "").with_icon(Some("\u{2699}\u{fe0f}".into()));
+        let gear =
+            item("x", SuggestionKind::Subcommand, "").with_icon(Some("\u{2699}\u{fe0f}".into()));
 
         let shown = slot(&gear, Some("git"), GraphicsSupport::Off);
 
-        assert_eq!((shown.text(), shown.tile_color()), (" >", Some((0xff, 0x40, 0x1e))));
+        assert_eq!(
+            (shown.text(), shown.tile_color()),
+            (" >", Some((0xff, 0x40, 0x1e)))
+        );
     }
 
     #[test]
@@ -371,7 +398,8 @@ mod tests {
         );
         assert_eq!(
             s.image().map(IconId::value),
-            ICON_NAMES.iter()
+            ICON_NAMES
+                .iter()
                 .position(|n| *n == "git")
                 .map(|i| i as u32 + 1)
         );
@@ -382,7 +410,8 @@ mod tests {
         );
         assert_eq!(
             s.image().map(IconId::value),
-            ICON_NAMES.iter()
+            ICON_NAMES
+                .iter()
                 .position(|n| *n == "template")
                 .map(|i| i as u32 + 1)
         );
@@ -395,21 +424,38 @@ mod tests {
             None,
             GraphicsSupport::Direct,
         );
-        assert!(
-            s.is_badge()
-                && s.text() == "🔥"
-                && matches!(s.image(), Some(IconId::Tinted(..)))
-        );
+        assert!(s.is_badge() && s.text() == "🔥" && matches!(s.image(), Some(IconId::Tinted(..))));
         // Type defaults with images; the type's character on a tile without.
-        assert!(slot(&it(None, SuggestionKind::Option), None, GraphicsSupport::Direct)
-            .image()
-            .is_some());
-        assert_eq!(slot(&it(None, SuggestionKind::Option), None, GraphicsSupport::Off).text(), " -");
-        assert!(slot(&it(None, SuggestionKind::Option), None, GraphicsSupport::Off)
-            .image()
-            .is_none());
+        assert!(slot(
+            &it(None, SuggestionKind::Option),
+            None,
+            GraphicsSupport::Direct
+        )
+        .image()
+        .is_some());
         assert_eq!(
-            slot(&it(None, SuggestionKind::History), None, GraphicsSupport::Direct).text(),
+            slot(
+                &it(None, SuggestionKind::Option),
+                None,
+                GraphicsSupport::Off
+            )
+            .text(),
+            " -"
+        );
+        assert!(slot(
+            &it(None, SuggestionKind::Option),
+            None,
+            GraphicsSupport::Off
+        )
+        .image()
+        .is_none());
+        assert_eq!(
+            slot(
+                &it(None, SuggestionKind::History),
+                None,
+                GraphicsSupport::Direct
+            )
+            .text(),
             "📚"
         );
         // Narrow emoji and remote URLs fall back to the type.
@@ -447,8 +493,16 @@ mod tests {
                 2,
                 "{k:?}"
             );
-            assert_eq!(width(slot(&it(None, k), None, GraphicsSupport::Off).text()), 2, "{k:?}");
-            assert_eq!(width(slot(&it(None, k), None, GraphicsSupport::Tmux).text()), 2, "{k:?}");
+            assert_eq!(
+                width(slot(&it(None, k), None, GraphicsSupport::Off).text()),
+                2,
+                "{k:?}"
+            );
+            assert_eq!(
+                width(slot(&it(None, k), None, GraphicsSupport::Tmux).text()),
+                2,
+                "{k:?}"
+            );
         }
     }
 
@@ -456,7 +510,11 @@ mod tests {
     fn tmux_uses_placeholders() {
         let it = |icon: Option<&str>, kind| item("x", kind, "").with_icon(icon.map(String::from));
         // A PNG: two placeholder cells, its id in a 256-colour foreground.
-        let s = slot(&it(None, SuggestionKind::Option), None, GraphicsSupport::Tmux);
+        let s = slot(
+            &it(None, SuggestionKind::Option),
+            None,
+            GraphicsSupport::Tmux,
+        );
         let id = s.image().map(IconId::value).unwrap();
         assert!(id < 256);
         assert_eq!(s.text().matches('\u{10eeee}').count(), 2);
@@ -474,7 +532,11 @@ mod tests {
         );
         assert_eq!(color(0x0100_0000 | 0x2ecc71), ";38;2;46;204;113");
         // A badge cannot sit on a placeholder: text alone.
-        let s = slot(&it(None, SuggestionKind::Shortcut), None, GraphicsSupport::Tmux);
+        let s = slot(
+            &it(None, SuggestionKind::Shortcut),
+            None,
+            GraphicsSupport::Tmux,
+        );
         assert!(s.image().is_none() && s.text() == "💡");
     }
 }

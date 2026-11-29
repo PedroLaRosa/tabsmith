@@ -23,25 +23,70 @@ pub fn parse(text: &str) -> Result<Vec<Entry>, String> {
 
 /// The 41 PNGs taken from Amazon Q (B3.4): the tool writes `<slug>.png`, so a slug among these would overwrite one.
 const AMAZON_Q_ICONS: &[&str] = &[
-    "alert", "android", "apple", "asterisk", "aws", "azure", "box", "carrot", "characters", "command", "commandkey",
-    "commit", "cpu", "database", "discord", "docker", "file", "firebase", "flag", "folder", "gcloud", "gear", "git",
-    "github", "gitlab", "gradle", "heroku", "invite", "kubernetes", "netlify", "node", "npm", "okteto", "package",
-    "slack", "string", "symlink", "template", "twitter", "vercel", "yarn",
+    "alert",
+    "android",
+    "apple",
+    "asterisk",
+    "aws",
+    "azure",
+    "box",
+    "carrot",
+    "characters",
+    "command",
+    "commandkey",
+    "commit",
+    "cpu",
+    "database",
+    "discord",
+    "docker",
+    "file",
+    "firebase",
+    "flag",
+    "folder",
+    "gcloud",
+    "gear",
+    "git",
+    "github",
+    "gitlab",
+    "gradle",
+    "heroku",
+    "invite",
+    "kubernetes",
+    "netlify",
+    "node",
+    "npm",
+    "okteto",
+    "package",
+    "slack",
+    "string",
+    "symlink",
+    "template",
+    "twitter",
+    "vercel",
+    "yarn",
 ];
 
 fn entry(line: &str) -> Result<Entry, String> {
     match line.split_whitespace().collect::<Vec<_>>()[..] {
-        [slug, ..] if AMAZON_Q_ICONS.contains(&slug) => {
-            Err(format!("{slug} is an Amazon Q icon in assets/icons, never redrawn"))
-        }
-        [slug, ..] if crate::OWN_ICONS.iter().any(|&(name, ..)| name == slug) => {
-            Err(format!("{slug} is tabsmith's own icon, drawn from assets/icons/{slug}.svg"))
-        }
-        [slug, hex] => Ok(Entry { slug: slug.to_string(), colour: Rgb::from_hex(hex)?, guidelines_ok: false }),
-        [slug, hex, "guidelines-ok"] => {
-            Ok(Entry { slug: slug.to_string(), colour: Rgb::from_hex(hex)?, guidelines_ok: true })
-        }
-        _ => Err(format!("expected \"<slug> <HEX> [guidelines-ok]\", got {line:?}")),
+        [slug, ..] if AMAZON_Q_ICONS.contains(&slug) => Err(format!(
+            "{slug} is an Amazon Q icon in assets/icons, never redrawn"
+        )),
+        [slug, ..] if crate::OWN_ICONS.iter().any(|&(name, ..)| name == slug) => Err(format!(
+            "{slug} is tabsmith's own icon, drawn from assets/icons/{slug}.svg"
+        )),
+        [slug, hex] => Ok(Entry {
+            slug: slug.to_string(),
+            colour: Rgb::from_hex(hex)?,
+            guidelines_ok: false,
+        }),
+        [slug, hex, "guidelines-ok"] => Ok(Entry {
+            slug: slug.to_string(),
+            colour: Rgb::from_hex(hex)?,
+            guidelines_ok: true,
+        }),
+        _ => Err(format!(
+            "expected \"<slug> <HEX> [guidelines-ok]\", got {line:?}"
+        )),
     }
 }
 
@@ -59,8 +104,16 @@ mod tests {
         assert_eq!(
             entries,
             Ok(vec![
-                Entry { slug: "pnpm".into(), colour: Rgb(0xF6, 0x92, 0x20), guidelines_ok: false },
-                Entry { slug: "turborepo".into(), colour: Rgb(0xFF, 0x1E, 0x56), guidelines_ok: false },
+                Entry {
+                    slug: "pnpm".into(),
+                    colour: Rgb(0xF6, 0x92, 0x20),
+                    guidelines_ok: false
+                },
+                Entry {
+                    slug: "turborepo".into(),
+                    colour: Rgb(0xFF, 0x1E, 0x56),
+                    guidelines_ok: false
+                },
             ])
         );
     }
@@ -69,14 +122,19 @@ mod tests {
     fn should_read_that_a_brands_guidelines_were_reviewed() {
         let text = "python 3776AB guidelines-ok\npnpm F69220\n";
 
-        let reviewed = parse(text).map(|entries| entries.iter().map(|e| e.guidelines_ok).collect::<Vec<_>>());
+        let reviewed =
+            parse(text).map(|entries| entries.iter().map(|e| e.guidelines_ok).collect::<Vec<_>>());
 
         assert_eq!(reviewed, Ok(vec![true, false]));
     }
 
     #[test]
     fn should_name_the_line_that_is_not_a_slug_and_a_colour() {
-        let lines = ["# header\npnpm\n", "# header\npnpm F69220 extra\n", "# header\npnpm orange\n"];
+        let lines = [
+            "# header\npnpm\n",
+            "# header\npnpm F69220 extra\n",
+            "# header\npnpm orange\n",
+        ];
 
         let errors: Vec<bool> = lines
             .iter()
@@ -92,7 +150,10 @@ mod tests {
 
         let entries = parse(text);
 
-        assert_eq!(entries, Err("line 3: docker is an Amazon Q icon in assets/icons, never redrawn".to_string()));
+        assert_eq!(
+            entries,
+            Err("line 3: docker is an Amazon Q icon in assets/icons, never redrawn".to_string())
+        );
     }
 
     #[test]
@@ -101,6 +162,12 @@ mod tests {
 
         let entries = parse(text);
 
-        assert_eq!(entries, Err("line 3: option is tabsmith's own icon, drawn from assets/icons/option.svg".to_string()));
+        assert_eq!(
+            entries,
+            Err(
+                "line 3: option is tabsmith's own icon, drawn from assets/icons/option.svg"
+                    .to_string()
+            )
+        );
     }
 }

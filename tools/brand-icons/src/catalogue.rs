@@ -12,17 +12,26 @@ pub struct Catalogue {
 impl Catalogue {
     pub fn from_json(text: &str) -> Result<Catalogue, String> {
         let list: Vec<Value> = serde_json::from_str(text).map_err(|e| e.to_string())?;
-        let brands = list.into_iter().map(|brand| (brand["slug"].as_str().unwrap_or("").to_string(), brand)).collect();
+        let brands = list
+            .into_iter()
+            .map(|brand| (brand["slug"].as_str().unwrap_or("").to_string(), brand))
+            .collect();
         Ok(Catalogue { brands })
     }
 
     pub fn check(&self, entry: &Entry) -> Result<(), String> {
         let Some(brand) = self.brands.get(&entry.slug) else {
-            return Err(format!("{} is not in the simple-icons data file", entry.slug));
+            return Err(format!(
+                "{} is not in the simple-icons data file",
+                entry.slug
+            ));
         };
         let hex = brand["hex"].as_str().unwrap_or("");
         if Rgb::from_hex(hex) != Ok(entry.colour) {
-            return Err(format!("{} is {} in the manifest but {hex} in simple-icons", entry.slug, entry.colour));
+            return Err(format!(
+                "{} is {} in the manifest but {hex} in simple-icons",
+                entry.slug, entry.colour
+            ));
         }
         if let (Some(guidelines), false) = (brand["guidelines"].as_str(), entry.guidelines_ok) {
             return Err(format!(
@@ -33,7 +42,10 @@ impl Catalogue {
         let licence = brand["license"]["type"].as_str();
         if !is_allowed(licence) {
             let licence = licence.unwrap_or_default();
-            return Err(format!("{} is licensed {licence}, which this project does not use", entry.slug));
+            return Err(format!(
+                "{} is licensed {licence}, which this project does not use",
+                entry.slug
+            ));
         }
         Ok(())
     }
@@ -62,7 +74,11 @@ mod tests {
     ]"#;
 
     fn entry(slug: &str, colour: Rgb) -> Entry {
-        Entry { slug: slug.into(), colour, guidelines_ok: false }
+        Entry {
+            slug: slug.into(),
+            colour,
+            guidelines_ok: false,
+        }
     }
 
     #[test]
@@ -71,7 +87,10 @@ mod tests {
 
         let checked = catalogue.check(&entry("turborepo", Rgb(0xFF, 0x1E, 0x56)));
 
-        assert_eq!(checked, Err("turborepo is not in the simple-icons data file".to_string()));
+        assert_eq!(
+            checked,
+            Err("turborepo is not in the simple-icons data file".to_string())
+        );
     }
 
     #[test]
@@ -80,7 +99,10 @@ mod tests {
 
         let checked = catalogue.check(&entry("pnpm", Rgb(0xF6, 0x92, 0x21)));
 
-        assert_eq!(checked, Err("pnpm is F69221 in the manifest but F69220 in simple-icons".to_string()));
+        assert_eq!(
+            checked,
+            Err("pnpm is F69221 in the manifest but F69220 in simple-icons".to_string())
+        );
     }
 
     #[test]
@@ -100,7 +122,10 @@ mod tests {
     #[test]
     fn should_accept_an_icon_whose_brand_guidelines_were_reviewed() {
         let catalogue = Catalogue::from_json(DATA).unwrap();
-        let reviewed = Entry { guidelines_ok: true, ..entry("python", Rgb(0x37, 0x76, 0xAB)) };
+        let reviewed = Entry {
+            guidelines_ok: true,
+            ..entry("python", Rgb(0x37, 0x76, 0xAB))
+        };
 
         let checked = catalogue.check(&reviewed);
 
@@ -113,14 +138,21 @@ mod tests {
 
         let checked = catalogue.check(&entry("rust", Rgb(0, 0, 0)));
 
-        assert_eq!(checked, Err("rust is licensed CC-BY-SA-4.0, which this project does not use".to_string()));
+        assert_eq!(
+            checked,
+            Err("rust is licensed CC-BY-SA-4.0, which this project does not use".to_string())
+        );
     }
 
     #[test]
     fn should_accept_icons_whose_colour_matches_and_whose_licence_allows_this_use() {
         let catalogue = Catalogue::from_json(DATA).unwrap();
 
-        let checked = [entry("pnpm", Rgb(0xF6, 0x92, 0x20)), entry("dotnet", Rgb(0x51, 0x2B, 0xD4))].map(|e| catalogue.check(&e));
+        let checked = [
+            entry("pnpm", Rgb(0xF6, 0x92, 0x20)),
+            entry("dotnet", Rgb(0x51, 0x2B, 0xD4)),
+        ]
+        .map(|e| catalogue.check(&e));
 
         assert_eq!(checked, [Ok(()), Ok(())]);
     }
@@ -135,9 +167,16 @@ mod tests {
     }
 
     #[test]
-    fn should_reject_share_alike_copyleft_non_commercial_no_derivatives_custom_and_unknown_licences() {
+    fn should_reject_share_alike_copyleft_non_commercial_no_derivatives_custom_and_unknown_licences(
+    ) {
         let licences = [
-            "CC-BY-SA-4.0", "GPL-3.0-only", "AGPL-3.0-only", "MPL-2.0", "CC-BY-NC-4.0", "CC-BY-ND-4.0", "custom",
+            "CC-BY-SA-4.0",
+            "GPL-3.0-only",
+            "AGPL-3.0-only",
+            "MPL-2.0",
+            "CC-BY-NC-4.0",
+            "CC-BY-ND-4.0",
+            "custom",
             "Unlicense",
         ];
 
@@ -155,7 +194,13 @@ mod tests {
 
     #[test]
     fn should_reject_attribution_licences_whose_notices_tabsmith_does_not_ship() {
-        let licences = ["MIT", "Apache-2.0", "BSD-3-Clause", "CC-BY-3.0", "CC-BY-4.0"];
+        let licences = [
+            "MIT",
+            "Apache-2.0",
+            "BSD-3-Clause",
+            "CC-BY-3.0",
+            "CC-BY-4.0",
+        ];
 
         let allowed = licences.map(|licence| is_allowed(Some(licence)));
 
