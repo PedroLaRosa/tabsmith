@@ -1,16 +1,18 @@
 use super::*;
-use crate::modules::settings::domain::value_objects::settings::Settings;
-use std::time::{Duration, Instant};
 use crate::modules::completion::domain::test_fixtures::{comp, item, settings};
 use crate::modules::dropdown::infrastructure::adapters::theme_json_mapper::theme_palette_from_json;
+use crate::modules::settings::domain::value_objects::settings::Settings;
 use crate::modules::specs::domain::value_objects::suggestion_kind::SuggestionKind;
 use crate::modules::terminal_session::application::ports::terminal_screen::TerminalScreen;
 use crate::modules::terminal_session::domain::services::render_guard::allows_drawing;
-use crate::modules::terminal_session::domain::value_objects::screen_state::{ScreenState, ScreenStateParts};
+use crate::modules::terminal_session::domain::value_objects::screen_state::{
+    ScreenState, ScreenStateParts,
+};
 use crate::modules::terminal_session::infrastructure::adapters::alacritty_terminal_screen::AlacrittyTerminalScreen;
 use alacritty_terminal::event::VoidListener;
 use alacritty_terminal::term::Config;
 use alacritty_terminal::vte::ansi::Processor;
+use std::time::{Duration, Instant};
 
 struct Size(usize, usize);
 
@@ -70,8 +72,7 @@ fn assert_same(a: &Model, b: &Model) {
 fn differs(a: &Model, b: &Model) -> bool {
     let (ga, gb) = (a.grid(), b.grid());
     (0..ga.screen_lines()).any(|y| {
-        (0..ga.columns())
-            .any(|x| ga[Line(y as i32)][Column(x)] != gb[Line(y as i32)][Column(x)])
+        (0..ga.columns()).any(|x| ga[Line(y as i32)][Column(x)] != gb[Line(y as i32)][Column(x)])
     })
 }
 
@@ -89,8 +90,12 @@ fn subs() -> Vec<Suggestion> {
         .map(|n| item(n, SuggestionKind::Subcommand, "c"))
         .collect();
     v[0] = v[0].clone().with_args_hint("<br>".into());
-    v[1] = v[1].clone().with_names(vec!["cherry-pick".into(), "cp".into()]);
-    v[2] = v[2].clone().with_description(Some("multi\nline 中文 description".into()));
+    v[1] = v[1]
+        .clone()
+        .with_names(vec!["cherry-pick".into(), "cp".into()]);
+    v[2] = v[2]
+        .clone()
+        .with_description(Some("multi\nline 中文 description".into()));
     v
 }
 
@@ -177,10 +182,12 @@ fn round_trip_below_wide_edges_truecolor() {
 
 #[test]
 fn round_trip_above_ghost_popout() {
-    let s =
-        settings(r#"{"autocomplete.width": 20, "autocomplete.alwaysShowDescription": true}"#);
+    let s = settings(r#"{"autocomplete.width": 20, "autocomplete.alwaysShowDescription": true}"#);
     let mut m = menu(subs(), &s);
-    m.handle(crate::modules::dropdown::domain::value_objects::key_action::KeyAction::NavigateDown, &s);
+    m.handle(
+        crate::modules::dropdown::domain::value_objects::key_action::KeyAction::NavigateDown,
+        &s,
+    );
     // Cursor on the bottom row 13, after `$ ec`: menu above on rows 8..=12 (wide chars, colours), x0 = 0;
     // pop-out right of the list (0 + 20 + 30 <= 60).
     let mut out = String::from_utf8(screen("")).unwrap();
@@ -239,7 +246,8 @@ fn round_trip_arg_hint_spinner_and_wide_ghost() {
 }
 
 #[test]
-fn should_show_the_spinner_only_after_the_menu_has_been_loading_for_more_than_200_ms_at_the_given_instant() {
+fn should_show_the_spinner_only_after_the_menu_has_been_loading_for_more_than_200_ms_at_the_given_instant(
+) {
     let s = Settings::default();
     let t0 = Instant::now();
     let mut m = Menu::new();
@@ -252,7 +260,9 @@ fn should_show_the_spinner_only_after_the_menu_has_been_loading_for_more_than_20
             ..input(&s, None)
         };
         let mut r = OverlayRenderer::new(Theme::light(), true);
-        String::from_utf8(r.frame(&a, &m, &at)).unwrap().contains(glyph)
+        String::from_utf8(r.frame(&a, &m, &at))
+            .unwrap()
+            .contains(glyph)
     };
 
     let shown = (drawn_at(199), drawn_at(201));
@@ -344,7 +354,11 @@ fn truncation_and_wrap_spinner() {
 fn row_contents() {
     let s = settings(r#"{"autocomplete.width": 20}"#);
     let r = OverlayRenderer::new(Theme::dark(), true);
-    let mut it = item("checkout-a-very-long-name", SuggestionKind::Subcommand, "ch");
+    let mut it = item(
+        "checkout-a-very-long-name",
+        SuggestionKind::Subcommand,
+        "ch",
+    );
     it = it.with_args_hint("<branch>".into());
     let (row, _, _) = r.list_row(&it, None, false, 20);
     let text: String = strip(&row);
@@ -379,12 +393,30 @@ fn should_draw_the_brand_tile_in_bold_ink_without_images() {
 #[test]
 fn should_draw_black_ink_on_a_light_tile_without_images() {
     let r = OverlayRenderer::new(Theme::dark(), true);
-    let warning = item("warn", SuggestionKind::Subcommand, "").with_icon(Some("fig://icon?type=alert".into()));
+    let warning = item("warn", SuggestionKind::Subcommand, "")
+        .with_icon(Some("fig://icon?type=alert".into()));
 
     let (row, _, _) = r.list_row(&warning, None, false, 20);
 
     let black_on_alert_yellow = r.pen((0, 0, 0), (0xff, 0xc5, 0x28), ";1");
-    assert!(row.contains(&format!("{black_on_alert_yellow} >")), "{row:?}");
+    assert!(
+        row.contains(&format!("{black_on_alert_yellow} >")),
+        "{row:?}"
+    );
+}
+
+#[test]
+fn should_draw_the_option_mark_in_white_on_its_purple_without_images() {
+    let r = OverlayRenderer::new(Theme::dark(), true);
+    let all = item("--all", SuggestionKind::Option, "");
+
+    let (row, _, _) = r.list_row(&all, None, false, 20);
+
+    let white_on_option_purple = r.pen((0xff, 0xff, 0xff), (0x5c, 0x3b, 0xa6), ";1");
+    assert!(
+        row.contains(&format!("{white_on_option_purple} -")),
+        "{row:?}"
+    );
 }
 
 #[test]
@@ -397,7 +429,10 @@ fn should_keep_the_tile_colours_on_the_selected_row_without_images() {
     let theme = Theme::dark();
     let selected = r.pen(theme.selected_text(), theme.selected_bg(), "");
     let tile = r.pen((0xff, 0xff, 0xff), (0xff, 0x40, 0x1e), ";1");
-    assert!(row.starts_with(&format!("{selected} {tile} >{selected} ")), "{row:?}");
+    assert!(
+        row.starts_with(&format!("{selected} {tile} >{selected} ")),
+        "{row:?}"
+    );
 }
 
 #[test]
@@ -408,7 +443,10 @@ fn should_convert_the_tile_colour_like_the_theme_without_24_bit_colour() {
     let (row, _, _) = r.list_row(&checkout, Some("git"), false, 20);
 
     let git_red_256 = format!("48;5;{};1m >", xterm256((0xff, 0x40, 0x1e)));
-    assert!(row.contains(&git_red_256) && !row.contains("48;2;"), "{row:?}");
+    assert!(
+        row.contains(&git_red_256) && !row.contains("48;2;"),
+        "{row:?}"
+    );
 }
 
 /// The kitty image id of the PNG named `name`.
@@ -439,20 +477,38 @@ fn should_place_each_command_name_its_own_brand_while_the_first_word_is_typed() 
         .map(|rest| rest[..rest.find(',').unwrap()].parse().unwrap())
         .collect();
     let shortcut_badge = IconId::Tinted(0x34, 0x98, 0xdb).value();
-    assert_eq!(placed, [png_id("pnpm"), png_id("podman"), png_id("command"), shortcut_badge]);
+    assert_eq!(
+        placed,
+        [
+            png_id("pnpm"),
+            png_id("podman"),
+            png_id("command"),
+            shortcut_badge
+        ]
+    );
 }
 
 #[test]
 fn should_place_the_command_brand_on_its_subcommand_rows() {
     let s = settings(r#"{"autocomplete.width": 20}"#);
     let mut m = Menu::new();
-    m.on_completion(comp("c", 1, subs()).with_spec_name("git"), &s, Instant::now());
+    m.on_completion(
+        comp("c", 1, subs()).with_spec_name("git"),
+        &s,
+        Instant::now(),
+    );
     let a = model(40, 12, &[b"$ git c"]);
     let mut r = OverlayRenderer::new(Theme::dark(), true).with_images(GraphicsSupport::Direct);
 
     let frame = String::from_utf8_lossy(&r.frame(&a, &m, &input(&s, None))).into_owned();
 
-    assert_eq!(frame.matches(&format!("\x1b_Ga=p,i={},", png_id("git"))).count(), 4, "{frame:?}");
+    assert_eq!(
+        frame
+            .matches(&format!("\x1b_Ga=p,i={},", png_id("git")))
+            .count(),
+        4,
+        "{frame:?}"
+    );
 }
 
 #[test]
@@ -527,7 +583,12 @@ fn fnv1a(bytes: &[u8]) -> u64 {
 }
 
 /// Draws `frames` one after the other and hashes every frame, then every clear (taken after each frame).
-fn overlay_hashes(r: &mut OverlayRenderer, a: &Model, m: &Menu, frames: &[FrameInput]) -> (u64, u64) {
+fn overlay_hashes(
+    r: &mut OverlayRenderer,
+    a: &Model,
+    m: &Menu,
+    frames: &[FrameInput],
+) -> (u64, u64) {
     let (mut drawn, mut cleared) = (Vec::new(), Vec::new());
     for inp in frames {
         drawn.extend(r.frame(a, m, inp));
@@ -546,12 +607,24 @@ fn should_draw_the_overlay_bytes_it_drew_at_the_phase_8_start() {
         ("light_256", 0x23d0c022c96478d5, 0x3fd0e0c7d118ca9c),
         ("scrolled", 0xcd594e4d6b28381c, 0xb5974c8ab0e1a615),
         ("above_ghost_popout", 0xd922812eefb996cb, 0x79cfb3d71e636be6),
-        ("arg_hint_wide_ghost", 0x19087c0c1de42343, 0xc4bf1afcc5ae6c08),
+        (
+            "arg_hint_wide_ghost",
+            0x19087c0c1de42343,
+            0xc4bf1afcc5ae6c08,
+        ),
         ("custom_base16", 0xbabfd0c27aea36a2, 0x3fd0e0c7d118ca9c),
         ("icons_direct", 0x63e8d0517291ef1c, 0x49c6d5dfc1ea8156),
         ("icons_tmux", 0x66355913b17a2222, 0x22e0c44f71632e9e),
-        ("long_description_bar", 0xb17c49568c5fd73c, 0xe0ae15a704c54ab1),
-        ("long_description_popout", 0x9dd3ff5cd11ef9c4, 0x55f9d31a52e19d65),
+        (
+            "long_description_bar",
+            0xb17c49568c5fd73c,
+            0xe0ae15a704c54ab1,
+        ),
+        (
+            "long_description_popout",
+            0x9dd3ff5cd11ef9c4,
+            0x55f9d31a52e19d65,
+        ),
     ];
     let s = settings(r#"{"autocomplete.width": 20}"#);
     let below = screen("\x1b[3;9H\x1b[32m");
@@ -579,8 +652,14 @@ fn should_draw_the_overlay_bytes_it_drew_at_the_phase_8_start() {
     // Scrolled: two rows high, third row selected, whose description has a newline and wide characters.
     let tall = settings(r#"{"autocomplete.width": 20, "autocomplete.height": 2}"#);
     let mut m = menu(subs(), &tall);
-    m.handle(crate::modules::dropdown::domain::value_objects::key_action::KeyAction::NavigateDown, &tall);
-    m.handle(crate::modules::dropdown::domain::value_objects::key_action::KeyAction::NavigateDown, &tall);
+    m.handle(
+        crate::modules::dropdown::domain::value_objects::key_action::KeyAction::NavigateDown,
+        &tall,
+    );
+    m.handle(
+        crate::modules::dropdown::domain::value_objects::key_action::KeyAction::NavigateDown,
+        &tall,
+    );
     let mut r = OverlayRenderer::new(Theme::dark(), true);
     got.push((
         "scrolled",
@@ -591,7 +670,10 @@ fn should_draw_the_overlay_bytes_it_drew_at_the_phase_8_start() {
     let always =
         settings(r#"{"autocomplete.width": 20, "autocomplete.alwaysShowDescription": true}"#);
     let mut m = menu(subs(), &always);
-    m.handle(crate::modules::dropdown::domain::value_objects::key_action::KeyAction::NavigateDown, &always);
+    m.handle(
+        crate::modules::dropdown::domain::value_objects::key_action::KeyAction::NavigateDown,
+        &always,
+    );
     let mut out = String::from_utf8(screen("")).unwrap();
     out += "\r\n\r\n\r\n\r\n\r\n$ ec          \x1b[36m[rprompt]\x1b[0m\x1b[14;5H";
     let a = model(60, 14, &[out.as_bytes()]);
@@ -615,7 +697,10 @@ fn should_draw_the_overlay_bytes_it_drew_at_the_phase_8_start() {
 
     // The custom theme over the list, second row selected.
     let mut m = menu(subs(), &s);
-    m.handle(crate::modules::dropdown::domain::value_objects::key_action::KeyAction::NavigateDown, &s);
+    m.handle(
+        crate::modules::dropdown::domain::value_objects::key_action::KeyAction::NavigateDown,
+        &s,
+    );
     let a = model(40, 12, &[&below]);
     let mut r = OverlayRenderer::new(custom(), true);
     got.push((

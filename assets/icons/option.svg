@@ -1,0 +1,5 @@
+<!-- The option row icon's glyph: a flag on its pole, drawn for tabsmith. `just brand-icons` draws it into option.png. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path d="M5 2.5a1.1 1.1 0 0 1 1.1 1.1V21a1.1 1.1 0 0 1-2.2 0V3.6A1.1 1.1 0 0 1 5 2.5Z"/>
+  <path d="M6.1 4.2c2.6-1.6 5.2-1.6 7.3 0 2.1 1.6 4.2 1.6 6.6 0v9.4c-2.4 1.6-4.5 1.6-6.6 0-2.1-1.6-4.7-1.6-7.3 0Z"/>
+</svg>

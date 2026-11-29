@@ -39,7 +39,7 @@ const PALETTE: &[(&str, Rgb)] = &[
     ("node", (0xff, 0x40, 0x1e)),
     ("npm", (0xcb, 0x00, 0x00)),
     ("okteto", (0x00, 0xd1, 0xc9)),
-    ("option", (0x5a, 0xcc, 0x5b)),
+    ("option", (0x5c, 0x3b, 0xa6)),
     ("package", (0xd1, 0x39, 0x39)),
     ("slack", (0xff, 0xff, 0xff)),
     ("string", (0x39, 0xcf, 0xd1)),
@@ -225,7 +225,10 @@ mod tests {
 
     #[test]
     fn should_give_every_icon_a_colour() {
-        let uncoloured: Vec<_> = ICON_NAMES.iter().filter(|name| icon_color(name).is_none()).collect();
+        let uncoloured: Vec<_> = ICON_NAMES
+            .iter()
+            .filter(|name| icon_color(name).is_none())
+            .collect();
 
         assert_eq!(uncoloured, Vec::<&&str>::new());
     }

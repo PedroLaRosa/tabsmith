@@ -13,15 +13,18 @@ const GLYPH_MAX_SIDE: f32 = 26.0;
 /// centre because the template's bottom two rows are its shadow.
 const GLYPH_CENTRE: (f32, f32) = (16.0, 15.5);
 
-/// A brand icon as PNG bytes (B3.5): the template (32×32 RGBA8) tinted with the brand colour, the glyph centred on it in
-/// the colour's ink.
-pub fn drawn(svg: &str, colour: Rgb, template: &[u8]) -> Result<Vec<u8>, String> {
+/// A brand icon, or one of tabsmith's own, as PNG bytes (B3.5): the template (32×32 RGBA8) tinted with the colour, the
+/// glyph centred on it in `ink`.
+pub fn drawn(svg: &str, colour: Rgb, ink: Rgb, template: &[u8]) -> Result<Vec<u8>, String> {
     let expected = (SIZE * SIZE * 4) as usize;
     if template.len() != expected {
-        return Err(format!("the template is {} bytes, not 32×32 RGBA8 ({expected})", template.len()));
+        return Err(format!(
+            "the template is {} bytes, not 32×32 RGBA8 ({expected})",
+            template.len()
+        ));
     }
     let square = tinted(template, colour);
-    let icon = painted(&square, &glyph_coverage(svg)?, colour.ink());
+    let icon = painted(&square, &glyph_coverage(svg)?, ink);
     Ok(encoded(&icon, SIZE))
 }
 
@@ -40,7 +43,11 @@ fn placement(glyph: Rect) -> Transform {
 fn glyph_coverage(svg: &str) -> Result<Vec<u8>, String> {
     let tree = usvg::Tree::from_str(svg, &usvg::Options::default()).map_err(|e| e.to_string())?;
     let mut pixmap = Pixmap::new(SIZE, SIZE).expect("non-zero size");
-    resvg::render(&tree, placement(tree.root().abs_bounding_box()), &mut pixmap.as_mut());
+    resvg::render(
+        &tree,
+        placement(tree.root().abs_bounding_box()),
+        &mut pixmap.as_mut(),
+    );
     Ok(pixmap.pixels().iter().map(|pixel| pixel.alpha()).collect())
 }
 
@@ -62,7 +69,8 @@ fn tinted(template: &[u8], colour: Rgb) -> Vec<u8> {
 fn painted(square: &[u8], coverage: &[u8], ink: Rgb) -> Vec<u8> {
     let Rgb(r, g, b) = ink;
     let mix = |under: u8, over: u8, c: u8| {
-        ((u32::from(over) * u32::from(c) + u32::from(under) * (255 - u32::from(c)) + 127) / 255) as u8
+        ((u32::from(over) * u32::from(c) + u32::from(under) * (255 - u32::from(c)) + 127) / 255)
+            as u8
     };
     square
         .chunks_exact(4)
@@ -131,16 +139,27 @@ mod tests {
 
     /// The placed box of a glyph box, as (centre x, centre y, width, height) rounded to 1/100 px.
     fn placed(glyph: Rect) -> (f32, f32, f32, f32) {
-        let mut corners = [Point::from_xy(glyph.left(), glyph.top()), Point::from_xy(glyph.right(), glyph.bottom())];
+        let mut corners = [
+            Point::from_xy(glyph.left(), glyph.top()),
+            Point::from_xy(glyph.right(), glyph.bottom()),
+        ];
         placement(glyph).map_points(&mut corners);
         let [a, b] = corners;
         let r = |v: f32| (v * 100.0).round() / 100.0;
-        (r((a.x + b.x) / 2.0), r((a.y + b.y) / 2.0), r(b.x - a.x), r(b.y - a.y))
+        (
+            r((a.x + b.x) / 2.0),
+            r((a.y + b.y) / 2.0),
+            r(b.x - a.x),
+            r(b.y - a.y),
+        )
     }
 
     #[test]
     fn should_give_every_glyph_the_area_of_a_square_glyph_centred_on_the_square() {
-        let glyphs = [Rect::from_xywh(0.0, 0.0, 24.0, 24.0).unwrap(), Rect::from_xywh(0.0, 2.0, 24.0, 20.0).unwrap()];
+        let glyphs = [
+            Rect::from_xywh(0.0, 0.0, 24.0, 24.0).unwrap(),
+            Rect::from_xywh(0.0, 2.0, 24.0, 20.0).unwrap(),
+        ];
 
         let areas = glyphs.map(|glyph| {
             let (x, y, width, height) = placed(glyph);
@@ -154,7 +173,10 @@ mod tests {
 
     #[test]
     fn should_keep_a_long_glyph_within_the_longest_side() {
-        let glyphs = [Rect::from_xywh(0.0, 9.0, 24.0, 6.0).unwrap(), Rect::from_xywh(9.0, 0.0, 6.0, 24.0).unwrap()];
+        let glyphs = [
+            Rect::from_xywh(0.0, 9.0, 24.0, 6.0).unwrap(),
+            Rect::from_xywh(9.0, 0.0, 6.0, 24.0).unwrap(),
+        ];
 
         let sides = glyphs.map(|glyph| {
             let (_, _, width, height) = placed(glyph);
@@ -179,11 +201,20 @@ mod tests {
         let square_glyph = r#"<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 2h20v20H2z"/></svg>"#;
         let white_template = [255; 32 * 32 * 4];
 
-        let png = drawn(square_glyph, Rgb(0xF6, 0x92, 0x20), &white_template).unwrap();
+        let png = drawn(
+            square_glyph,
+            Rgb(0xF6, 0x92, 0x20),
+            Rgb(0, 0, 0),
+            &white_template,
+        )
+        .unwrap();
 
         let pixels = decoded(&png);
         let at = |x: usize, y: usize| &pixels[(y * 32 + x) * 4..][..4];
-        assert_eq!((at(16, 16), at(1, 1)), (&[0, 0, 0, 255][..], &[245, 145, 31, 255][..]));
+        assert_eq!(
+            (at(16, 16), at(1, 1)),
+            (&[0, 0, 0, 255][..], &[245, 145, 31, 255][..])
+        );
     }
 
     #[test]
@@ -191,13 +222,67 @@ mod tests {
         let square_glyph = r#"<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 2h20v20H2z"/></svg>"#;
         let short_template = [255; 16 * 16 * 4];
 
-        let png = drawn(square_glyph, Rgb(0xF6, 0x92, 0x20), &short_template);
+        let png = drawn(
+            square_glyph,
+            Rgb(0xF6, 0x92, 0x20),
+            Rgb(0, 0, 0),
+            &short_template,
+        );
 
-        assert_eq!(png, Err("the template is 1024 bytes, not 32×32 RGBA8 (4096)".to_string()));
+        assert_eq!(
+            png,
+            Err("the template is 1024 bytes, not 32×32 RGBA8 (4096)".to_string())
+        );
+    }
+
+    #[test]
+    fn should_ink_the_committed_own_glyphs_at_wcag_aaa_contrast_on_their_square() {
+        let icons = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icons");
+        let template = std::fs::read(icons.join("template.rgba")).unwrap();
+
+        let lowest: Vec<(&str, f64)> = crate::OWN_ICONS
+            .iter()
+            .map(|&(name, colour, ..)| {
+                let svg = std::fs::read_to_string(icons.join(format!("{name}.svg"))).unwrap();
+                let png = decoded(&std::fs::read(icons.join(format!("{name}.png"))).unwrap());
+                let square = tinted(&template, colour);
+                let ratios = png
+                    .chunks_exact(4)
+                    .zip(square.chunks_exact(4))
+                    .zip(glyph_coverage(&svg).unwrap());
+                let inked = ratios
+                    .filter(|&(_, coverage)| coverage == 255)
+                    .map(|((ink, under), _)| contrast(ink, under));
+                (name, inked.fold(f64::INFINITY, f64::min))
+            })
+            .collect();
+
+        assert!(
+            lowest.iter().all(|&(_, ratio)| ratio >= 7.0),
+            "below 7:1: {lowest:?}"
+        );
+    }
+
+    /// The WCAG 2 contrast ratio of two RGBA pixels' colours, from 1 to 21.
+    fn contrast(a: &[u8], b: &[u8]) -> f64 {
+        let linear = |c: u8| {
+            let c = f64::from(c) / 255.0;
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        let luminance =
+            |p: &[u8]| 0.2126 * linear(p[0]) + 0.7152 * linear(p[1]) + 0.0722 * linear(p[2]);
+        let (la, lb) = (luminance(a), luminance(b));
+        (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
     }
 
     fn decoded(png: &[u8]) -> Vec<u8> {
-        let mut reader = png::Decoder::new(std::io::Cursor::new(png)).read_info().unwrap();
+        let mut reader = png::Decoder::new(std::io::Cursor::new(png))
+            .read_info()
+            .unwrap();
         let mut pixels = vec![0; reader.output_buffer_size().unwrap()];
         reader.next_frame(&mut pixels).unwrap();
         pixels
