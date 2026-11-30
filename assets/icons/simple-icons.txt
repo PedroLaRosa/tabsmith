@@ -12,6 +12,7 @@ autocannon 3BA4B7
 babel F9DC3E
 bat 31369E
 bazel 43A047
+biome 60A5FA
 bit 592EC1
 black 000000
 bun 000000
@@ -22,8 +23,11 @@ clojure 5881D8
 cmake 064F8C
 coda F46A54
 curl 073551
+cursor 000000
 dapr 0D2192
 dart 0175C2
+dashlane 0E353D
+django 092E20
 dotnet 512BD4 guidelines-ok
 electron 47848F
 eleventy 222222
@@ -36,11 +40,14 @@ fastly FF282D
 ffmpeg 007808
 fig 000000
 gatsby 663399 guidelines-ok
+graphite 000000
 hasura 1EB4D4
+helix 281733
 helm 0F1689
 hexo 0E83CD
 homebrew FBB040
 htop 009020
+httpie 73DC8C
 hugo FF4088
 hyper 000000
 infracost DB44B8
@@ -50,11 +57,14 @@ julia 9558B2
 jupyter F37626 guidelines-ok
 just 000000
 k6 7D64FF
+knexdotjs D26B38
 laravel FF2D20
 lerna C084FC
 locust B8EE4B
 meteor DE4F4F
+microeditor 2E3192
 nativescript 65ADF1
+nestjs E0234E
 nextflow 0DC09D
 ngrok 1F1E37
 nhost 0052CD
@@ -65,6 +75,7 @@ nx 143055
 ollama 000000
 opencode 000000
 opentofu FFDA18
+oxc 00F7F1
 pi 000000
 pipx 2CFFAA
 pm2 2B037A
@@ -72,27 +83,36 @@ pnpm F69220
 pocketbase B8DBE4
 podman 892CA0
 poetry 60A5FA
+precommit FAB040
 prettier F7B93E
 prisma 2D3748
 pytest 0A9EDC
 railway 0B0D0E
 rancher 0075A8 guidelines-ok
 rclone 3F79AD
+reactrouter CA4245
 remix 000000
 rich FAE742
+rollupdotjs EC4A3F
+rubygems E9573F
 ruff D7FF64
 sequelize 52B0E7
 serverless FD5750
+shadcnui 000000
 speedtest 141526
 spring 6DB33F
+sqlite 003B57
 stencil 5530FF
 streamlit FF4B4B guidelines-ok
 stripe 635BFF
+sublimetext FF9800
 supabase 3FCF8E
+surrealdb FF00A0
 swc F8C457
 tailscale 242424
 tailwindcss 06B6D4 guidelines-ok
 tmux 1BB91F
+tsnode 3178C6
 typescript 3178C6 guidelines-ok
 typst 239DAD guidelines-ok
 uv DE5FE9
@@ -101,4 +121,5 @@ vim 019733
 vite 9135FF
 vtex ED125F
 wezterm 4E49EE
+zedindustries 084CCF
 zsh F15A24

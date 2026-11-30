@@ -3,8 +3,17 @@
 /// Command → icon name. Curated by hand: a command and a logo sharing a name is no proof they are the same product.
 const BRANDS: &[(&str, &str)] = &[
     ("adb", "android"),
+    ("agent", "cursor"),
+    ("amplify", "aws"),
+    ("ampx", "aws"),
     ("ansible", "ansible"),
+    ("ansible-config", "ansible"),
+    ("ansible-doc", "ansible"),
+    ("ansible-galaxy", "ansible"),
+    ("ansible-lint", "ansible"),
+    ("ansible-playbook", "ansible"),
     ("argo", "argo"),
+    ("asar", "electron"),
     ("asciinema", "asciinema"),
     ("astro", "astro"),
     ("autocannon", "autocannon"),
@@ -13,23 +22,36 @@ const BRANDS: &[(&str, &str)] = &[
     ("babel", "babel"),
     ("bat", "bat"),
     ("bazel", "bazel"),
+    ("biome", "biome"),
     ("bit", "bit"),
     ("black", "black"),
     ("brew", "homebrew"),
     ("bun", "bun"),
     ("bunx", "bun"),
     ("capacitor", "capacitor"),
+    ("cdk", "aws"),
     ("circleci", "circleci"),
     ("claude", "claude"),
     ("clojure", "clojure"),
     ("cmake", "cmake"),
     ("coda", "coda"),
+    ("codesign", "apple"),
+    ("create-completion-spec", "fig"),
+    ("create-expo-app", "expo"),
+    ("create-nx-workspace", "nx"),
+    ("create-react-router", "reactrouter"),
+    ("create-vite", "vite"),
     ("curl", "curl"),
+    ("cursor-agent", "cursor"),
     ("dapr", "dapr"),
     ("dart", "dart"),
+    ("dcli", "dashlane"),
+    ("django-admin", "django"),
     ("docker", "docker"),
     ("docker-compose", "docker"),
     ("dotnet", "dotnet"),
+    ("eas", "expo"),
+    ("eb", "aws"),
     ("electron", "electron"),
     ("eleventy", "eleventy"),
     ("elm", "elm"),
@@ -43,17 +65,23 @@ const BRANDS: &[(&str, &str)] = &[
     ("firebase", "firebase"),
     ("gatsby", "gatsby"),
     ("gcloud", "gcloud"),
+    ("gem", "rubygems"),
     ("gh", "github"),
     ("git", "git"),
     ("github", "github"),
     ("glab", "gitlab"),
     ("gradle", "gradle"),
+    ("gt", "graphite"),
     ("hasura", "hasura"),
     ("helm", "helm"),
+    ("herd", "laravel"),
     ("heroku", "heroku"),
     ("hexo", "hexo"),
     ("htop", "htop"),
+    ("http", "httpie"),
+    ("https", "httpie"),
     ("hugo", "hugo"),
+    ("hx", "helix"),
     ("hyper", "hyper"),
     ("infracost", "infracost"),
     ("ionic", "ionic"),
@@ -62,6 +90,8 @@ const BRANDS: &[(&str, &str)] = &[
     ("jupyter", "jupyter"),
     ("just", "just"),
     ("k6", "k6"),
+    ("kind", "kubernetes"),
+    ("knex", "knexdotjs"),
     ("kubecolor", "kubernetes"),
     ("kubectl", "kubernetes"),
     ("kubectx", "kubernetes"),
@@ -70,14 +100,21 @@ const BRANDS: &[(&str, &str)] = &[
     ("lerna", "lerna"),
     ("locust", "locust"),
     ("meteor", "meteor"),
+    ("micro", "microeditor"),
+    ("minikube", "kubernetes"),
+    ("molecule", "ansible"),
     ("nativescript", "nativescript"),
+    ("nest", "nestjs"),
     ("netlify", "netlify"),
     ("nextflow", "nextflow"),
     ("ngrok", "ngrok"),
     ("nhost", "nhost"),
+    ("nocorrect", "zsh"),
     ("node", "nodedotjs"),
+    ("noglob", "zsh"),
     ("npm", "npm"),
     ("npx", "npm"),
+    ("ns", "nativescript"),
     ("nuxi", "nuxt"),
     ("nuxt", "nuxt"),
     ("nvm", "nvm"),
@@ -85,6 +122,7 @@ const BRANDS: &[(&str, &str)] = &[
     ("okteto", "okteto"),
     ("ollama", "ollama"),
     ("opencode", "opencode"),
+    ("oxlint", "oxc"),
     ("pi", "pi"),
     ("pipx", "pipx"),
     ("pm2", "pm2"),
@@ -93,6 +131,7 @@ const BRANDS: &[(&str, &str)] = &[
     ("pocketbase", "pocketbase"),
     ("podman", "podman"),
     ("poetry", "poetry"),
+    ("pre-commit", "precommit"),
     ("prettier", "prettier"),
     ("prisma", "prisma"),
     ("pytest", "pytest"),
@@ -101,24 +140,33 @@ const BRANDS: &[(&str, &str)] = &[
     ("rclone", "rclone"),
     ("remix", "remix"),
     ("rich", "rich"),
+    ("rollup", "rollupdotjs"),
     ("ruff", "ruff"),
+    ("sam", "aws"),
     ("sequelize", "sequelize"),
     ("serverless", "serverless"),
+    ("shadcn", "shadcnui"),
     ("simctl", "apple"),
+    ("sls", "serverless"),
     ("speedtest", "speedtest"),
     ("spring", "spring"),
+    ("sqlite3", "sqlite"),
     ("stencil", "stencil"),
     ("streamlit", "streamlit"),
     ("stripe", "stripe"),
+    ("subl", "sublimetext"),
     ("supabase", "supabase"),
+    ("surreal", "surrealdb"),
     ("swc", "swc"),
     ("tailscale", "tailscale"),
     ("tailwindcss", "tailwindcss"),
     ("tmux", "tmux"),
     ("tofu", "opentofu"),
+    ("ts-node", "tsnode"),
     ("tsc", "typescript"),
     ("typst", "typst"),
     ("uv", "uv"),
+    ("valet", "laravel"),
     ("vapor", "vapor"),
     ("vercel", "vercel"),
     ("vim", "vim"),
@@ -129,6 +177,7 @@ const BRANDS: &[(&str, &str)] = &[
     ("xcodebuild", "apple"),
     ("xcrun", "apple"),
     ("yarn", "yarn"),
+    ("zed", "zedindustries"),
     ("zsh", "zsh"),
 ];
 
@@ -324,10 +373,88 @@ mod tests {
     }
 
     #[test]
+    fn should_give_official_tools_named_unlike_their_brand_the_icon_already_drawn_for_it() {
+        let expected = [
+            ("create-completion-spec", "fig"),
+            ("amplify", "aws"),
+            ("ampx", "aws"),
+            ("cdk", "aws"),
+            ("eb", "aws"),
+            ("sam", "aws"),
+            ("ansible-config", "ansible"),
+            ("ansible-doc", "ansible"),
+            ("ansible-galaxy", "ansible"),
+            ("ansible-lint", "ansible"),
+            ("ansible-playbook", "ansible"),
+            ("molecule", "ansible"),
+            ("asar", "electron"),
+            ("codesign", "apple"),
+            ("create-expo-app", "expo"),
+            ("eas", "expo"),
+            ("create-nx-workspace", "nx"),
+            ("create-vite", "vite"),
+            ("kind", "kubernetes"),
+            ("minikube", "kubernetes"),
+            ("herd", "laravel"),
+            ("valet", "laravel"),
+            ("ns", "nativescript"),
+            ("sls", "serverless"),
+            ("nocorrect", "zsh"),
+            ("noglob", "zsh"),
+        ];
+
+        let missing: Vec<_> = expected
+            .iter()
+            .filter(|(command, icon)| brand_icon(command) != Some(icon))
+            .collect();
+
+        assert_eq!(missing, Vec::<&(&str, &str)>::new());
+    }
+
+    #[test]
+    fn should_map_the_official_tools_of_the_brands_added_from_simple_icons() {
+        let expected = [
+            ("agent", "cursor"),
+            ("cursor-agent", "cursor"),
+            ("biome", "biome"),
+            ("dcli", "dashlane"),
+            ("django-admin", "django"),
+            ("gt", "graphite"),
+            ("hx", "helix"),
+            ("http", "httpie"),
+            ("https", "httpie"),
+            ("knex", "knexdotjs"),
+            ("micro", "microeditor"),
+            ("nest", "nestjs"),
+            ("oxlint", "oxc"),
+            ("pre-commit", "precommit"),
+            ("create-react-router", "reactrouter"),
+            ("rollup", "rollupdotjs"),
+            ("gem", "rubygems"),
+            ("shadcn", "shadcnui"),
+            ("sqlite3", "sqlite"),
+            ("subl", "sublimetext"),
+            ("surreal", "surrealdb"),
+            ("ts-node", "tsnode"),
+            ("zed", "zedindustries"),
+        ];
+
+        let missing: Vec<_> = expected
+            .iter()
+            .filter(|(command, icon)| brand_icon(command) != Some(icon))
+            .collect();
+
+        assert_eq!(missing, Vec::<&(&str, &str)>::new());
+    }
+
+    #[test]
     fn should_give_no_brand_to_commands_named_like_another_product() {
         let namesakes = ["less", "man", "make", "nano", "hermes", "task", "dotenv"];
 
-        let branded: Vec<_> = namesakes.into_iter().filter(|command| brand_icon(command).is_some()).collect();
+        let branded: Vec<_> = namesakes
+            .into_iter()
+            .filter(|command| brand_icon(command).is_some())
+            .collect();
 
         assert_eq!(branded, Vec::<&str>::new());
     }
@@ -335,12 +462,15 @@ mod tests {
     #[test]
     fn should_give_no_brand_to_commands_whose_logo_licence_does_not_allow_it() {
         let restricted = [
-            "cargo", "rustc", "rustup", "nvim", "fish", "kitty", "rubocop", "webpack", "quasar", "php", "zig", "r",
-            "pandoc", "sidekiq", "ruby", "pod", "mvn", "deno", "exercism", "bash", "java", "javac", "sanity", "typeorm",
-            "v",
+            "cargo", "rustc", "rustup", "nvim", "fish", "kitty", "rubocop", "webpack", "quasar",
+            "php", "zig", "r", "pandoc", "sidekiq", "ruby", "pod", "mvn", "deno", "exercism",
+            "bash", "java", "javac", "sanity", "typeorm", "v",
         ];
 
-        let branded: Vec<_> = restricted.into_iter().filter(|command| brand_icon(command).is_some()).collect();
+        let branded: Vec<_> = restricted
+            .into_iter()
+            .filter(|command| brand_icon(command).is_some())
+            .collect();
 
         assert_eq!(branded, Vec::<&str>::new());
     }
@@ -348,13 +478,97 @@ mod tests {
     #[test]
     fn should_give_no_brand_to_commands_whose_brand_guidelines_do_not_allow_it() {
         let restricted = [
-            "appwrite", "wrangler", "elixir", "mix", "iex", "firefox", "flutter", "fly", "flyctl", "go", "mysql", "nginx",
-            "okta", "psql", "pg_dump", "createdb", "pulumi", "python", "python3", "pip", "pip3", "clion", "goland",
-            "phpstorm", "pycharm", "rubymine", "webstorm", "shopify", "spotify", "swift", "symfony", "terraform", "vault",
-            "trivy", "turbo", "zapier",
+            "appwrite",
+            "wrangler",
+            "elixir",
+            "mix",
+            "iex",
+            "firefox",
+            "flutter",
+            "fly",
+            "flyctl",
+            "go",
+            "mysql",
+            "nginx",
+            "okta",
+            "psql",
+            "pg_dump",
+            "createdb",
+            "pulumi",
+            "python",
+            "python3",
+            "pip",
+            "pip3",
+            "clion",
+            "goland",
+            "phpstorm",
+            "pycharm",
+            "rubymine",
+            "webstorm",
+            "shopify",
+            "spotify",
+            "swift",
+            "symfony",
+            "terraform",
+            "vault",
+            "trivy",
+            "turbo",
+            "zapier",
         ];
 
-        let branded: Vec<_> = restricted.into_iter().filter(|command| brand_icon(command).is_some()).collect();
+        let branded: Vec<_> = restricted
+            .into_iter()
+            .filter(|command| brand_icon(command).is_some())
+            .collect();
+
+        assert_eq!(branded, Vec::<&str>::new());
+    }
+
+    #[test]
+    fn should_give_no_brand_to_official_tools_whose_owner_refuses_a_row_icon() {
+        let restricted = [
+            "mongocli",
+            "mongosh",
+            "mongoimport",
+            "cf",
+            "bosh",
+            "cloudflared",
+            "kotlinc",
+            "idea",
+            "doctl",
+            "op",
+            "bw",
+            "bwdc",
+            "bws",
+            "lpass",
+            "wp",
+            "rails",
+            "next",
+            "create-next-app",
+            "redwood",
+            "create-redwood-app",
+            "tkn",
+            "pro",
+            "do-release-upgrade",
+            "vultr-cli",
+            "arduino-cli",
+            "mkinitcpio",
+            "ykman",
+            "conda",
+            "clang",
+            "clang++",
+            "c++",
+            "newman",
+            "pscale",
+            "react-native",
+            "svn",
+            "hb-service",
+        ];
+
+        let branded: Vec<_> = restricted
+            .into_iter()
+            .filter(|command| brand_icon(command).is_some())
+            .collect();
 
         assert_eq!(branded, Vec::<&str>::new());
     }

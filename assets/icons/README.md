@@ -42,9 +42,19 @@ allow a row icon:
 - `typescript`: <https://www.typescriptlang.org/branding>
 - `typst`: <https://typst.app/legal/brand>
 
+Some owners publish terms that simple-icons does not link, so the tool cannot see them. Before a brand is added, its
+owner's terms are looked for anyway. These were read twice and allow a row icon:
+
+- `cursor`: <https://cursor.com/brand>
+- `django`: <https://www.djangoproject.com/trademarks/> (section 1, service identification)
+- `oxc`: <https://github.com/voidzero-dev/community-design-resources> (non-commercial community use)
+- `reactrouter`: <https://reactrouter.com/brand>
+- `zedindustries`: <https://zed.dev/brand>
+
 Brands whose guidelines ask for written permission, allow the name only in words, or forbid recolouring the mark or
-placing it on a tile are left out (python, go, terraform, the JetBrains IDEs and others): their commands keep their
-kind icons.
+placing it on a tile are left out (python, go, terraform, the JetBrains IDEs and others), and so are those whose
+owner's unlinked terms do (mongodb, anaconda, llvm, postman, planetscale, react, subversion): their commands keep
+their kind icons.
 
 To add a brand: add `<slug> <colour>` (plus `guidelines-ok` once its guidelines are read) to `simple-icons.txt` and run
 `just brand-icons`; then append the slug at the end of `ICON_NAMES` (`src/modules/dropdown/domain/value_objects/icon_id.rs`)
@@ -59,4 +69,7 @@ only to identify each tool on its row, not to suggest any endorsement. In partic
 trademark and the Node.js logo is a trademark of the OpenJS Foundation; "Jupyter" and the Jupyter logos are trademarks
 or registered trademarks of LF Charities; Rancher and the cow logo are registered trademarks or trademarks of Rancher
 Labs, Inc. (now SUSE) in the United States and other countries; Tailwind CSS and the Tailwind logo are trademarks of
-Tailwind Labs Inc.
+Tailwind Labs Inc.; Cursor is a trademark of Anysphere, Inc.; Django is a registered trademark of the Django Software
+Foundation (<https://www.djangoproject.com/>); Oxc and its logo are trademarks of VoidZero Inc.; the React Router
+name and logos are trademarks of Shopify Inc.; the Zed name and logos are trademarks of Zed Industries, Inc. None of
+these owners is affiliated with tabsmith or endorses it.
