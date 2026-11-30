@@ -2368,7 +2368,9 @@ List row for item `s` (selected row uses selected colours):
   `command` or `box`, when the brand table has one (`dropdown/domain/services/brand_catalog.rs`, curated by hand:
   `kubectl`, `kubectx` and `kubens` → `kubernetes`, `pnpx` → `pnpm`, `brew` → `homebrew`; `less`, `man`, `make`
   and `nano` have none, being other products in simple-icons, and neither do tools whose logo is not plain CC0 or
-  whose brand guidelines do not allow a row icon, such as `cargo`, `python` or `go`; `assets/icons/README.md`). The
+  whose brand guidelines do not allow a row icon, such as `cargo`, `python` or `go`, even when simple-icons links
+  none, such as `mongosh`; official tools named unlike their brand are listed too: `cdk` → `aws`, `eas` → `expo`,
+  `django-admin` → `django`; `assets/icons/README.md`). The
   command is
   the root of the innermost spec in use (`Menu::command_of`, from `CompletionResult.spec_name`): `git` for
   `sudo git ch`, `kubectl` for `k get ` with `alias k=kubectl`, `aws` for `aws s3 ls` (whose `s3` loads `aws/s3`). In
