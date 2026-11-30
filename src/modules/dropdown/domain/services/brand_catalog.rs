@@ -484,6 +484,23 @@ mod tests {
     }
 
     #[test]
+    fn should_give_no_brand_to_official_tools_whose_owner_refuses_a_row_icon() {
+        let restricted = [
+            "mongocli", "mongosh", "mongoimport", "cf", "bosh", "cloudflared", "kotlinc", "idea", "doctl", "op", "bw",
+            "bwdc", "bws", "lpass", "wp", "rails", "next", "create-next-app", "redwood", "create-redwood-app", "tkn",
+            "pro", "do-release-upgrade", "vultr-cli", "arduino-cli", "mkinitcpio", "ykman", "conda", "clang", "clang++",
+            "c++", "newman", "pscale", "react-native", "svn", "hb-service",
+        ];
+
+        let branded: Vec<_> = restricted
+            .into_iter()
+            .filter(|command| brand_icon(command).is_some())
+            .collect();
+
+        assert_eq!(branded, Vec::<&str>::new());
+    }
+
+    #[test]
     fn should_give_no_brand_to_a_tool_whose_logo_is_unreadable_at_32_pixels() {
         let brand = brand_icon("composer");
 
