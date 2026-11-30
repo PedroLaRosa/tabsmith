@@ -266,3 +266,22 @@ Please don't report vulnerabilities in public issues. Use
 MIT OR Apache-2.0, at your option: [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE).
 
 The bundled completion specs are © Hercules Labs (Fig), MIT — see [`assets/SPECS_LICENSE`](assets/SPECS_LICENSE).
+
+## Acknowledgements
+
+tabsmith builds on these projects:
+
+- **Completion specs**: the community catalogue Fig started, [withfig/autocomplete](https://github.com/withfig/autocomplete)
+  (MIT), repackaged as `@tabsmith/autocomplete-specs`.
+- **Row icons**: the autocomplete set from
+  [aws/amazon-q-developer-cli-autocomplete](https://github.com/aws/amazon-q-developer-cli-autocomplete) (Apache-2.0)
+  and brand glyphs from [simple-icons](https://simple-icons.org) (CC0-1.0). The logos are trademarks of their owners;
+  [`assets/icons/README.md`](assets/icons/README.md) traces every icon.
+- **Terminal emulation**: [alacritty_terminal](https://github.com/alacritty/alacritty) keeps the screen state and
+  [portable-pty](https://github.com/wezterm/wezterm) from WezTerm runs the shell.
+- **Spec runtime**: [QuickJS](https://bellard.org/quickjs/), through [rquickjs](https://github.com/DelSkayn/rquickjs),
+  runs the spec generators.
+
+The rest is in [`Cargo.toml`](Cargo.toml); thanks to everyone who maintains it.
+
+tabsmith is an independent project: Fig, Amazon and AWS have no part in it and don't endorse it.
