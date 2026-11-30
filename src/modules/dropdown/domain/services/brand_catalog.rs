@@ -451,7 +451,10 @@ mod tests {
     fn should_give_no_brand_to_commands_named_like_another_product() {
         let namesakes = ["less", "man", "make", "nano", "hermes", "task", "dotenv"];
 
-        let branded: Vec<_> = namesakes.into_iter().filter(|command| brand_icon(command).is_some()).collect();
+        let branded: Vec<_> = namesakes
+            .into_iter()
+            .filter(|command| brand_icon(command).is_some())
+            .collect();
 
         assert_eq!(branded, Vec::<&str>::new());
     }
@@ -459,12 +462,15 @@ mod tests {
     #[test]
     fn should_give_no_brand_to_commands_whose_logo_licence_does_not_allow_it() {
         let restricted = [
-            "cargo", "rustc", "rustup", "nvim", "fish", "kitty", "rubocop", "webpack", "quasar", "php", "zig", "r",
-            "pandoc", "sidekiq", "ruby", "pod", "mvn", "deno", "exercism", "bash", "java", "javac", "sanity", "typeorm",
-            "v",
+            "cargo", "rustc", "rustup", "nvim", "fish", "kitty", "rubocop", "webpack", "quasar",
+            "php", "zig", "r", "pandoc", "sidekiq", "ruby", "pod", "mvn", "deno", "exercism",
+            "bash", "java", "javac", "sanity", "typeorm", "v",
         ];
 
-        let branded: Vec<_> = restricted.into_iter().filter(|command| brand_icon(command).is_some()).collect();
+        let branded: Vec<_> = restricted
+            .into_iter()
+            .filter(|command| brand_icon(command).is_some())
+            .collect();
 
         assert_eq!(branded, Vec::<&str>::new());
     }
@@ -472,13 +478,48 @@ mod tests {
     #[test]
     fn should_give_no_brand_to_commands_whose_brand_guidelines_do_not_allow_it() {
         let restricted = [
-            "appwrite", "wrangler", "elixir", "mix", "iex", "firefox", "flutter", "fly", "flyctl", "go", "mysql", "nginx",
-            "okta", "psql", "pg_dump", "createdb", "pulumi", "python", "python3", "pip", "pip3", "clion", "goland",
-            "phpstorm", "pycharm", "rubymine", "webstorm", "shopify", "spotify", "swift", "symfony", "terraform", "vault",
-            "trivy", "turbo", "zapier",
+            "appwrite",
+            "wrangler",
+            "elixir",
+            "mix",
+            "iex",
+            "firefox",
+            "flutter",
+            "fly",
+            "flyctl",
+            "go",
+            "mysql",
+            "nginx",
+            "okta",
+            "psql",
+            "pg_dump",
+            "createdb",
+            "pulumi",
+            "python",
+            "python3",
+            "pip",
+            "pip3",
+            "clion",
+            "goland",
+            "phpstorm",
+            "pycharm",
+            "rubymine",
+            "webstorm",
+            "shopify",
+            "spotify",
+            "swift",
+            "symfony",
+            "terraform",
+            "vault",
+            "trivy",
+            "turbo",
+            "zapier",
         ];
 
-        let branded: Vec<_> = restricted.into_iter().filter(|command| brand_icon(command).is_some()).collect();
+        let branded: Vec<_> = restricted
+            .into_iter()
+            .filter(|command| brand_icon(command).is_some())
+            .collect();
 
         assert_eq!(branded, Vec::<&str>::new());
     }
@@ -486,10 +527,42 @@ mod tests {
     #[test]
     fn should_give_no_brand_to_official_tools_whose_owner_refuses_a_row_icon() {
         let restricted = [
-            "mongocli", "mongosh", "mongoimport", "cf", "bosh", "cloudflared", "kotlinc", "idea", "doctl", "op", "bw",
-            "bwdc", "bws", "lpass", "wp", "rails", "next", "create-next-app", "redwood", "create-redwood-app", "tkn",
-            "pro", "do-release-upgrade", "vultr-cli", "arduino-cli", "mkinitcpio", "ykman", "conda", "clang", "clang++",
-            "c++", "newman", "pscale", "react-native", "svn", "hb-service",
+            "mongocli",
+            "mongosh",
+            "mongoimport",
+            "cf",
+            "bosh",
+            "cloudflared",
+            "kotlinc",
+            "idea",
+            "doctl",
+            "op",
+            "bw",
+            "bwdc",
+            "bws",
+            "lpass",
+            "wp",
+            "rails",
+            "next",
+            "create-next-app",
+            "redwood",
+            "create-redwood-app",
+            "tkn",
+            "pro",
+            "do-release-upgrade",
+            "vultr-cli",
+            "arduino-cli",
+            "mkinitcpio",
+            "ykman",
+            "conda",
+            "clang",
+            "clang++",
+            "c++",
+            "newman",
+            "pscale",
+            "react-native",
+            "svn",
+            "hb-service",
         ];
 
         let branded: Vec<_> = restricted
