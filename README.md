@@ -95,6 +95,28 @@ install.cmd 0.2.0
 
 </details>
 
+<details>
+<summary>WezTerm on Windows</summary>
+
+On Windows, WezTerm opens `cmd.exe` unless you configure another shell, and tabsmith only integrates with PowerShell 7.
+Before you run the installer:
+
+1. Install PowerShell 7 if you don't have it: `winget install Microsoft.PowerShell`
+2. Make WezTerm start `pwsh` by adding `default_prog` to `%USERPROFILE%\.wezterm.lua`:
+
+   ```lua
+   local wezterm = require 'wezterm'
+   local config = wezterm.config_builder()
+   config.default_prog = { 'pwsh.exe', '-NoLogo' }
+   return config
+   ```
+
+3. Open a new WezTerm tab and run the PowerShell one-liner above.
+
+Row icons appear as text tiles in WezTerm on Windows.
+
+</details>
+
 ### Homebrew (macOS, Linux)
 
 Installs from the [tap](https://github.com/PedroLaRosa/homebrew-tap). Homebrew updates this copy; it does not update
