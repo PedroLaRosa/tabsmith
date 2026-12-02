@@ -78,6 +78,7 @@ mod tests {
             slug: slug.into(),
             colour,
             guidelines_ok: false,
+            against_terms: false,
         }
     }
 

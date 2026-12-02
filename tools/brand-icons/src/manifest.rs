@@ -10,6 +10,8 @@ pub struct Entry {
     pub colour: Rgb,
     /// The brand's guidelines were read and allow a row icon.
     pub guidelines_ok: bool,
+    /// Drawn against the brand's licence or terms, by the owner's decision; removed if the brand owner asks.
+    pub against_terms: bool,
 }
 
 pub fn parse(text: &str) -> Result<Vec<Entry>, String> {
@@ -78,11 +80,19 @@ fn entry(line: &str) -> Result<Entry, String> {
             slug: slug.to_string(),
             colour: Rgb::from_hex(hex)?,
             guidelines_ok: false,
+            against_terms: false,
         }),
         [slug, hex, "guidelines-ok"] => Ok(Entry {
             slug: slug.to_string(),
             colour: Rgb::from_hex(hex)?,
             guidelines_ok: true,
+            against_terms: false,
+        }),
+        [slug, hex, "against-terms"] => Ok(Entry {
+            slug: slug.to_string(),
+            colour: Rgb::from_hex(hex)?,
+            guidelines_ok: false,
+            against_terms: true,
         }),
         _ => Err(format!(
             "expected \"<slug> <HEX> [guidelines-ok]\", got {line:?}"
@@ -107,12 +117,14 @@ mod tests {
                 Entry {
                     slug: "pnpm".into(),
                     colour: Rgb(0xF6, 0x92, 0x20),
-                    guidelines_ok: false
+                    guidelines_ok: false,
+                    against_terms: false
                 },
                 Entry {
                     slug: "turborepo".into(),
                     colour: Rgb(0xFF, 0x1E, 0x56),
-                    guidelines_ok: false
+                    guidelines_ok: false,
+                    against_terms: false
                 },
             ])
         );
@@ -126,6 +138,16 @@ mod tests {
             parse(text).map(|entries| entries.iter().map(|e| e.guidelines_ok).collect::<Vec<_>>());
 
         assert_eq!(reviewed, Ok(vec![true, false]));
+    }
+
+    #[test]
+    fn should_read_that_a_brand_is_drawn_against_its_terms() {
+        let text = "rust 000000 against-terms\npnpm F69220\n";
+
+        let against_terms =
+            parse(text).map(|entries| entries.iter().map(|e| e.against_terms).collect::<Vec<_>>());
+
+        assert_eq!(against_terms, Ok(vec![true, false]));
     }
 
     #[test]
