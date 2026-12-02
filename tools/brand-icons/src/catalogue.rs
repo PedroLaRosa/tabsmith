@@ -40,7 +40,7 @@ impl Catalogue {
             ));
         }
         let licence = brand["license"]["type"].as_str();
-        if !is_allowed(licence) {
+        if !entry.against_terms && !is_allowed(licence) {
             let licence = licence.unwrap_or_default();
             return Err(format!(
                 "{} is licensed {licence}, which this project does not use",
@@ -143,6 +143,19 @@ mod tests {
             checked,
             Err("rust is licensed CC-BY-SA-4.0, which this project does not use".to_string())
         );
+    }
+
+    #[test]
+    fn should_accept_an_icon_drawn_against_its_licence() {
+        let catalogue = Catalogue::from_json(DATA).unwrap();
+        let against_terms = Entry {
+            against_terms: true,
+            ..entry("rust", Rgb(0, 0, 0))
+        };
+
+        let checked = catalogue.check(&against_terms);
+
+        assert_eq!(checked, Ok(()));
     }
 
     #[test]
