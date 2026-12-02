@@ -33,7 +33,11 @@ impl Catalogue {
                 entry.slug, entry.colour
             ));
         }
-        if let (Some(guidelines), false) = (brand["guidelines"].as_str(), entry.guidelines_ok) {
+        if let (Some(guidelines), false, false) = (
+            brand["guidelines"].as_str(),
+            entry.guidelines_ok,
+            entry.against_terms,
+        ) {
             return Err(format!(
                 "{} has brand guidelines ({guidelines}): read them, and mark the line guidelines-ok if they allow a row icon",
                 entry.slug
@@ -143,6 +147,19 @@ mod tests {
             checked,
             Err("rust is licensed CC-BY-SA-4.0, which this project does not use".to_string())
         );
+    }
+
+    #[test]
+    fn should_accept_an_icon_drawn_against_its_brand_guidelines() {
+        let catalogue = Catalogue::from_json(DATA).unwrap();
+        let against_terms = Entry {
+            against_terms: true,
+            ..entry("python", Rgb(0x37, 0x76, 0xAB))
+        };
+
+        let checked = catalogue.check(&against_terms);
+
+        assert_eq!(checked, Ok(()));
     }
 
     #[test]
