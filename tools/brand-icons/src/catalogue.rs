@@ -33,7 +33,7 @@ impl Catalogue {
                 entry.slug, entry.colour
             ));
         }
-        // Drawn by the owner's decision although its guidelines or licence refuse it: neither is checked.
+        // Drawn by the project owner's decision although its guidelines or licence refuse it: neither is checked.
         if entry.against_terms {
             return Ok(());
         }

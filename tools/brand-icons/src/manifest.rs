@@ -1,7 +1,7 @@
 //! `assets/icons/simple-icons.txt`: one drawn icon per line, `<slug> <HEX>`, then `guidelines-ok` when the brand has
-//! guidelines of its own and they were read and allow this use, or `against-terms` when the owner chose to draw it
-//! although its licence or terms do not allow this use. The icon is named after its simple-icons slug, and the colour
-//! must equal the one in the pinned simple-icons data file.
+//! guidelines of its own and they were read and allow this use, or `against-terms` when the project owner chose to
+//! draw it although its licence or terms do not allow this use. The icon is named after its simple-icons slug, and the
+//! colour must equal the one in the pinned simple-icons data file.
 
 use crate::colour::Rgb;
 
