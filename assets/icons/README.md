@@ -60,7 +60,7 @@ and remove it from those four tables.
 
 ## Brands drawn against their terms
 
-The 9 brands below are drawn although their logo licence or their brand terms do not allow this use. That is the
+The 7 brands below are drawn although their logo licence or their brand terms do not allow this use. That is the
 project owner's decision, taken knowing the risk; no permission is claimed for any of them. Their lines in
 `simple-icons.txt` end in `against-terms`, so the tool skips its licence and guidelines checks for them (it still
 checks the slug and the colour). Any of them is removed as soon as its owner asks: delete its line and its PNG and
@@ -71,13 +71,13 @@ Logo licence not plain CC0 (1), credited here with the licence simple-icons 16.3
 - `rust` (Rust), CC-BY-SA-4.0, from <https://www.rust-lang.org>
 
 Brand guidelines that ask for written permission, allow the name only in words, or forbid recolouring the mark or
-placing it on a tile (6): `cloudflare`, `go`, `goland`, `swift`, `symfony`, `terraform`.
+placing it on a tile (4): `cloudflare`, `go`, `swift`, `terraform`.
 
 Owner's own terms that refuse this use or leave it unclear (2): `mongodb`, `nextdotjs`.
 
 Other brands refused on these grounds are left out, and their commands keep their kind icons: logos under a licence
-of their own (neovim, php, ruby, deno and others), brands whose guidelines refuse a row icon (python, postgresql, the
-other JetBrains IDEs and others) and those whose owner's terms do (anaconda, llvm, postman, planetscale, react,
+of their own (neovim, php, ruby, deno and others), brands whose guidelines refuse a row icon (python, postgresql,
+symfony, the JetBrains IDEs and others) and those whose owner's terms do (anaconda, llvm, postman, planetscale, react,
 subversion and others).
 
 ## Trademarks

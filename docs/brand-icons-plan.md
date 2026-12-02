@@ -278,7 +278,7 @@ Scenarios B3.1 to B3.6.
   entry that is not plain CC0 unless its terms allow this use. (Built: the tool draws plain CC0 entries only, since
   tabsmith ships no notices for attribution licences, and refuses an entry with brand guidelines until its line is
   marked `guidelines-ok`. Of the 39 guideline pages read, 11 allow a row icon; the other 28, python and go among them,
-  ask for permission or forbid the recoloured mark on a tile. Later, 9 brands refused on these grounds were drawn
+  ask for permission or forbid the recoloured mark on a tile. Later, 7 brands refused on these grounds were drawn
   anyway, marked `against-terms`, by the project owner's decision: see `assets/icons/README.md`.)
 - **Size.** A current PNG is 3–4 KB. About 150 more adds roughly 0.5 MB to a 12.8 MB release binary. (Built: 98
   PNGs, 114 KB in all.)

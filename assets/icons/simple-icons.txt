@@ -130,9 +130,7 @@ rust 000000 against-terms
 
 cloudflare F38020 against-terms
 go 00ADD8 against-terms
-goland 000000 against-terms
 swift F05138 against-terms
-symfony 000000 against-terms
 terraform 844FBA against-terms
 
 mongodb 47A248 against-terms
