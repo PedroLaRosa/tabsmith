@@ -176,6 +176,29 @@ mod tests {
     }
 
     #[test]
+    fn should_still_refuse_a_missing_or_recoloured_icon_drawn_against_its_terms() {
+        let catalogue = Catalogue::from_json(DATA).unwrap();
+        let against_terms = |slug, colour| Entry {
+            against_terms: true,
+            ..entry(slug, colour)
+        };
+
+        let checked = [
+            against_terms("turborepo", Rgb(0xFF, 0x1E, 0x56)),
+            against_terms("rust", Rgb(0, 0, 1)),
+        ]
+        .map(|e| catalogue.check(&e));
+
+        assert_eq!(
+            checked,
+            [
+                Err("turborepo is not in the simple-icons data file".to_string()),
+                Err("rust is 000001 in the manifest but 000000 in simple-icons".to_string()),
+            ]
+        );
+    }
+
+    #[test]
     fn should_accept_icons_whose_colour_matches_and_whose_licence_allows_this_use() {
         let catalogue = Catalogue::from_json(DATA).unwrap();
 
