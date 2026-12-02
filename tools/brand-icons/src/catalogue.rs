@@ -33,18 +33,18 @@ impl Catalogue {
                 entry.slug, entry.colour
             ));
         }
-        if let (Some(guidelines), false, false) = (
-            brand["guidelines"].as_str(),
-            entry.guidelines_ok,
-            entry.against_terms,
-        ) {
+        // Drawn by the owner's decision although its guidelines or licence refuse it: neither is checked.
+        if entry.against_terms {
+            return Ok(());
+        }
+        if let (Some(guidelines), false) = (brand["guidelines"].as_str(), entry.guidelines_ok) {
             return Err(format!(
                 "{} has brand guidelines ({guidelines}): read them, and mark the line guidelines-ok if they allow a row icon",
                 entry.slug
             ));
         }
         let licence = brand["license"]["type"].as_str();
-        if !entry.against_terms && !is_allowed(licence) {
+        if !is_allowed(licence) {
             let licence = licence.unwrap_or_default();
             return Err(format!(
                 "{} is licensed {licence}, which this project does not use",
