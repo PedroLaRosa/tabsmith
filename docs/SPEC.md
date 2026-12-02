@@ -2368,7 +2368,8 @@ List row for item `s` (selected row uses selected colours):
   `command` or `box`, when the brand table has one (`dropdown/domain/services/brand_catalog.rs`, curated by hand:
   `kubectl`, `kubectx` and `kubens` → `kubernetes`, `pnpx` → `pnpm`, `brew` → `homebrew`; `less`, `man`, `make`
   and `nano` have none, being other products in simple-icons; tools whose logo licence or brand terms do not allow a
-  row icon, such as `cargo`, `python` or `mongosh`, have one anyway, by the project owner's decision (`against-terms`);
+  row icon have none, such as `python`, unless the project owner chose to draw it anyway (`against-terms`), such as
+  `cargo`, `go` or `mongosh`;
   official tools named unlike their brand are listed too: `cdk` → `aws`, `eas` → `expo`,
   `django-admin` → `django`; `assets/icons/README.md`). The
   command is
