@@ -1,6 +1,7 @@
 //! `assets/icons/simple-icons.txt`: one drawn icon per line, `<slug> <HEX>`, then `guidelines-ok` when the brand has
-//! guidelines of its own and they were read and allow this use. The icon is named after its simple-icons slug, and the
-//! colour must equal the one in the pinned simple-icons data file.
+//! guidelines of its own and they were read and allow this use, or `against-terms` when the owner chose to draw it
+//! although its licence or terms do not allow this use. The icon is named after its simple-icons slug, and the colour
+//! must equal the one in the pinned simple-icons data file.
 
 use crate::colour::Rgb;
 
@@ -95,7 +96,7 @@ fn entry(line: &str) -> Result<Entry, String> {
             against_terms: true,
         }),
         _ => Err(format!(
-            "expected \"<slug> <HEX> [guidelines-ok]\", got {line:?}"
+            "expected \"<slug> <HEX> [guidelines-ok|against-terms]\", got {line:?}"
         )),
     }
 }
@@ -164,6 +165,21 @@ mod tests {
             .collect();
 
         assert_eq!(errors, [true, true, true]);
+    }
+
+    #[test]
+    fn should_name_both_markers_when_a_line_ends_in_an_unknown_word() {
+        let text = "pnpm F69220 extra\n";
+
+        let entries = parse(text);
+
+        assert_eq!(
+            entries,
+            Err(
+                "line 1: expected \"<slug> <HEX> [guidelines-ok|against-terms]\", got \"pnpm F69220 extra\""
+                    .to_string()
+            )
+        );
     }
 
     #[test]
