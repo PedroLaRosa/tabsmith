@@ -297,7 +297,8 @@ tabsmith builds on these projects:
   (MIT), repackaged as `@tabsmith/autocomplete-specs`.
 - **Row icons**: the autocomplete set from
   [aws/amazon-q-developer-cli-autocomplete](https://github.com/aws/amazon-q-developer-cli-autocomplete) (Apache-2.0)
-  and brand glyphs from [simple-icons](https://simple-icons.org) (CC0-1.0). The logos are trademarks of their owners;
+  and brand glyphs from [simple-icons](https://simple-icons.org) (CC0-1.0, except 76 brands drawn against their licence
+  or brand terms by the project owner's decision). The logos are trademarks of their owners;
   [`assets/icons/README.md`](assets/icons/README.md) traces every icon.
 - **Terminal emulation**: [alacritty_terminal](https://github.com/alacritty/alacritty) keeps the screen state and
   [portable-pty](https://github.com/wezterm/wezterm) from WezTerm runs the shell.

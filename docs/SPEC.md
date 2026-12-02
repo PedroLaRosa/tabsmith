@@ -526,7 +526,7 @@ ponytail: no lock, a line another session appends in between is lost).
 | `modules/diagnostics/` | Checks and the run loop (`doctor`, §2.8), the `diagnostic` report and `debug logs` (§2.10). |
 | `modules/self_update/` | The native install's update (§2.10, D50–D52): `UpdateTabsmithUseCase` with a `Manual` (`update`) or `Scheduled` (background) trigger; release assets, `SHA256SUMS` parsing, the install location and the daily schedule in `domain/`; ports for the release channel (`GithubReleaseChannel`, ureq), SHA-256 and the ed25519 checksum signature (ring), and the executable (`FileInstalledExecutable`); the `update-check` marker repository; the `update` command and `start_background_update`. |
 | `shell/` (repo root) | `pre.sh`, `post.zsh`, `post.bash`, `pre.fish`, `post.fish`, `pre.ps1`, `post.ps1`. |
-| `assets/` (repo root) | `specs.tar.zst`, `SPECS_VERSION`, `SPECS_LICENSE` (MIT, Hercules Labs). THIRD_PARTY notices (semver ISC, yaml ISC, strip-json-comments MIT): not shipped yet. `icons/`: the row icons (§7.4.2): 41 Amazon Q PNGs (Apache-2.0), `template.rgba`, the `option` flag (`template.png` tinted purple with tabsmith's own glyph, `option.svg`), and the brand icons drawn from simple-icons (CC0-1.0, pinned in `scripts/brand-icons.sh`), both by `just brand-icons`, the brands listed with their colours in `simple-icons.txt`. The drawing tool is its own crate, `tools/brand-icons`, so building tabsmith never needs it; the PNGs are committed. |
+| `assets/` (repo root) | `specs.tar.zst`, `SPECS_VERSION`, `SPECS_LICENSE` (MIT, Hercules Labs). THIRD_PARTY notices (semver ISC, yaml ISC, strip-json-comments MIT): not shipped yet. `icons/`: the row icons (§7.4.2): 41 Amazon Q PNGs (Apache-2.0), `template.rgba`, the `option` flag (`template.png` tinted purple with tabsmith's own glyph, `option.svg`), and the brand icons drawn from simple-icons (CC0-1.0 unless marked `against-terms`, pinned in `scripts/brand-icons.sh`), both by `just brand-icons`, the brands listed with their colours in `simple-icons.txt`. The drawing tool is its own crate, `tools/brand-icons`, so building tabsmith never needs it; the PNGs are committed. |
 
 Each module is a vertical slice; a folder exists only when it has content:
 
@@ -2367,9 +2367,9 @@ List row for item `s` (selected row uses selected colours):
 - Brand: subcommand and argument rows without a drawable spec icon show the brand of their command instead of
   `command` or `box`, when the brand table has one (`dropdown/domain/services/brand_catalog.rs`, curated by hand:
   `kubectl`, `kubectx` and `kubens` → `kubernetes`, `pnpx` → `pnpm`, `brew` → `homebrew`; `less`, `man`, `make`
-  and `nano` have none, being other products in simple-icons, and neither do tools whose logo is not plain CC0 or
-  whose brand guidelines do not allow a row icon, such as `cargo`, `python` or `go`, even when simple-icons links
-  none, such as `mongosh`; official tools named unlike their brand are listed too: `cdk` → `aws`, `eas` → `expo`,
+  and `nano` have none, being other products in simple-icons; tools whose logo licence or brand terms do not allow a
+  row icon, such as `cargo`, `python` or `mongosh`, have one anyway, by the project owner's decision (`against-terms`);
+  official tools named unlike their brand are listed too: `cdk` → `aws`, `eas` → `expo`,
   `django-admin` → `django`; `assets/icons/README.md`). The
   command is
   the root of the innermost spec in use (`Menu::command_of`, from `CompletionResult.spec_name`): `git` for
