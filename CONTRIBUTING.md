@@ -57,7 +57,7 @@ Every push and pull request runs on Linux, macOS and Windows:
 1. `cargo build --locked`
 2. `cargo test --locked`, including the architecture test described below
 3. `cargo test --locked --release -- --ignored all_bundle_modules` (`just specs-test`)
-4. the installers: `shellcheck` on `scripts/install.sh` (Linux), and a parse of `scripts/install.ps1` under Windows
+4. the scripts: `shellcheck` on `scripts/install.sh` (Linux), and a parse of every `scripts/*.ps1` under Windows
    PowerShell 5.1 and PowerShell 7 (Windows)
 
 Run `just test` and `just specs-test` before you push; a pull request is merged once CI is green.
