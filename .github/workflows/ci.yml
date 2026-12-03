@@ -39,21 +39,28 @@ jobs:
       - name: Check the POSIX installer
         if: runner.os == 'Linux'
         run: sh -n scripts/install.sh && shellcheck --shell=sh scripts/install.sh
-      # The installer runs under Windows PowerShell 5.1 (install.cmd, `irm | iex`) and PowerShell 7.
-      - name: Parse the PowerShell installer with Windows PowerShell 5.1
+      # The installer runs under Windows PowerShell 5.1 (install.cmd, `irm | iex`) and PowerShell 7. The icon probe is
+      # written for both and run by hand.
+      - name: Parse the PowerShell scripts with Windows PowerShell 5.1
         if: runner.os == 'Windows'
         shell: powershell
         run: |
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\scripts\install.ps1", [ref]$null, [ref]$errors) | Out-Null
-          if ($errors) { $errors | ForEach-Object { Write-Error "$($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
-      - name: Parse the PowerShell installer with PowerShell 7
+          if (-not (Test-Path scripts\install.ps1)) { Write-Error 'scripts\install.ps1 is missing'; exit 1 }
+          foreach ($file in Get-ChildItem scripts\*.ps1) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors) | Out-Null
+            if ($errors) { $errors | ForEach-Object { Write-Error "$($file.Name):$($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
+          }
+      - name: Parse the PowerShell scripts with PowerShell 7
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\scripts\install.ps1", [ref]$null, [ref]$errors) | Out-Null
-          if ($errors) { $errors | ForEach-Object { Write-Error "$($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
+          if (-not (Test-Path scripts\install.ps1)) { Write-Error 'scripts\install.ps1 is missing'; exit 1 }
+          foreach ($file in Get-ChildItem scripts\*.ps1) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors) | Out-Null
+            if ($errors) { $errors | ForEach-Object { Write-Error "$($file.Name):$($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
+          }
       - run: cargo build --locked
       - run: cargo test --locked
       - name: Load every bundled spec module
