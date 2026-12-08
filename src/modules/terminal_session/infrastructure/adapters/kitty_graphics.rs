@@ -21,7 +21,7 @@ pub(crate) enum KittyPixels {
     Rgba(Vec<u8>),
 }
 
-/// Kitty graphics protocol is used for kitty, Ghostty, iTerm2 3.6 or later and WezTerm. Inside tmux only tmux is
+/// Kitty graphics protocol is used for kitty, Ghostty, Rex, iTerm2 3.6 or later and WezTerm. Inside tmux only tmux is
 /// trusted (it overwrites `TERM_PROGRAM` and keeps a stale `KITTY_WINDOW_ID` from the server's start): it tells the
 /// outer terminal and whether it passes sequences through (`allow-passthrough`, off by default).
 pub(crate) fn detect() -> GraphicsSupport {
@@ -43,21 +43,25 @@ pub(crate) fn detect() -> GraphicsSupport {
 }
 
 /// Outside tmux, from the terminal's variables (`var` looks one up): Direct for kitty (`KITTY_WINDOW_ID` or
-/// `TERM=xterm-kitty`), Ghostty and WezTerm (`TERM_PROGRAM`), and iTerm2 whose `TERM_PROGRAM_VERSION` is 3.6 or later.
+/// `TERM=xterm-kitty`), Ghostty, Rex (libghostty underneath) and WezTerm (`TERM_PROGRAM`), and iTerm2 whose `TERM_PROGRAM_VERSION` is 3.6 or later.
 /// WezTerm on Windows stays Off: ConPTY sits between tabsmith and WezTerm there, and nobody has checked that it passes
 /// the kitty sequences through.
 fn direct_graphics(var: impl Fn(&str) -> Option<String>, on_windows: bool) -> GraphicsSupport {
     let on = var("KITTY_WINDOW_ID").is_some()
         || var("TERM").as_deref() == Some("xterm-kitty")
         || match var("TERM_PROGRAM").as_deref() {
-            Some("ghostty") => true,
+            Some("ghostty" | "rex") => true,
             Some("WezTerm") => !on_windows,
             Some("iTerm.app") => {
                 var("TERM_PROGRAM_VERSION").is_some_and(|v| iterm2_has_kitty_graphics(&v))
             }
             _ => false,
         };
-    if on { GraphicsSupport::Direct } else { GraphicsSupport::Off }
+    if on {
+        GraphicsSupport::Direct
+    } else {
+        GraphicsSupport::Off
+    }
 }
 
 /// iTerm2 takes the kitty protocol from 3.6. Its version is compared as numbers on major and minor, since a part can
@@ -73,7 +77,10 @@ fn iterm2_has_kitty_graphics(version: &str) -> bool {
 
 /// The number `part` starts with: `6beta1` → 6, `beta` → none.
 fn leading_number(part: &str) -> Option<u32> {
-    part.split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()
+    part.split(|c: char| !c.is_ascii_digit())
+        .next()?
+        .parse()
+        .ok()
 }
 
 /// `allow-passthrough client_termname client_termtype` → Tmux when passthrough is on and the client is kitty or
@@ -129,7 +136,10 @@ pub(crate) fn transmit(img: &KittyImage, g: GraphicsSupport) -> String {
 /// Kitty graphics: show `icon` at the cursor, one cell row by two columns, under the text (`z=-1`). `p` tells the
 /// placements of one frame apart; `C=1` keeps the cursor where it is.
 pub(crate) fn place(icon: IconId, p: usize) -> String {
-    format!("\x1b_Ga=p,i={},p={p},c=2,r=1,C=1,z=-1,q=2\x1b\\", icon.value())
+    format!(
+        "\x1b_Ga=p,i={},p={p},c=2,r=1,C=1,z=-1,q=2\x1b\\",
+        icon.value()
+    )
 }
 
 /// Kitty graphics: remove every placement on screen. Image data stays, so it is not sent again.
@@ -220,12 +230,19 @@ mod tests {
             tmux_graphics("off xterm-kitty kitty(0.47.1)\n"),
             GraphicsSupport::Off
         );
-        assert_eq!(tmux_graphics(" xterm-256color iTerm2 3.5\n"), GraphicsSupport::Off);
+        assert_eq!(
+            tmux_graphics(" xterm-256color iTerm2 3.5\n"),
+            GraphicsSupport::Off
+        );
         assert_eq!(tmux_graphics(""), GraphicsSupport::Off);
     }
 
     fn env_with<'a>(vars: &'a [(&str, &str)]) -> impl Fn(&str) -> Option<String> + 'a {
-        move |name| vars.iter().find(|(key, _)| *key == name).map(|(_, value)| value.to_string())
+        move |name| {
+            vars.iter()
+                .find(|(key, _)| *key == name)
+                .map(|(_, value)| value.to_string())
+        }
     }
 
     #[test]
@@ -250,6 +267,17 @@ mod tests {
     }
 
     #[test]
+    fn should_send_images_directly_to_rex() {
+        let var = env_with(&[
+            ("TERM_PROGRAM", "rex"),
+            ("TERM_PROGRAM_VERSION", "1.0.1"),
+            ("TERM", "xterm-256color"),
+        ]);
+
+        assert_eq!(direct_graphics(var, false), GraphicsSupport::Direct);
+    }
+
+    #[test]
     fn should_send_images_directly_to_wezterm() {
         let var = env_with(&[
             ("TERM_PROGRAM", "WezTerm"),
@@ -262,7 +290,10 @@ mod tests {
 
     #[test]
     fn should_send_no_images_to_wezterm_on_windows_where_conpty_sits_in_between() {
-        let var = env_with(&[("TERM_PROGRAM", "WezTerm"), ("TERM_PROGRAM_VERSION", "20240203-110809-5046fc22")]);
+        let var = env_with(&[
+            ("TERM_PROGRAM", "WezTerm"),
+            ("TERM_PROGRAM_VERSION", "20240203-110809-5046fc22"),
+        ]);
 
         assert_eq!(direct_graphics(var, true), GraphicsSupport::Off);
     }
@@ -280,7 +311,10 @@ mod tests {
 
     #[test]
     fn should_send_no_images_to_iterm2_older_than_3_6() {
-        let var = env_with(&[("TERM_PROGRAM", "iTerm.app"), ("TERM_PROGRAM_VERSION", "3.5.14")]);
+        let var = env_with(&[
+            ("TERM_PROGRAM", "iTerm.app"),
+            ("TERM_PROGRAM_VERSION", "3.5.14"),
+        ]);
 
         assert_eq!(direct_graphics(var, false), GraphicsSupport::Off);
     }
@@ -335,7 +369,10 @@ mod tests {
 
     #[test]
     fn should_send_no_images_to_a_terminal_it_does_not_know() {
-        let var = env_with(&[("TERM_PROGRAM", "Apple_Terminal"), ("TERM", "xterm-256color")]);
+        let var = env_with(&[
+            ("TERM_PROGRAM", "Apple_Terminal"),
+            ("TERM", "xterm-256color"),
+        ]);
 
         assert_eq!(direct_graphics(var, false), GraphicsSupport::Off);
     }
@@ -350,7 +387,8 @@ mod tests {
     }
 
     #[test]
-    fn should_send_no_images_through_tmux_to_an_iterm2_or_wezterm_client_even_with_passthrough_on() {
+    fn should_send_no_images_through_tmux_to_an_iterm2_or_wezterm_client_even_with_passthrough_on()
+    {
         let outs = [
             "on xterm-256color iTerm2 3.7.9\n",
             "all xterm-256color WezTerm 20240203-110809-5046fc22\n",
