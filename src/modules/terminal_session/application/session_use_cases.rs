@@ -41,7 +41,11 @@ pub(crate) struct SessionUseCases {
 
 impl SessionUseCases {
     pub(crate) fn new(ports: SessionPortsParts) -> Self {
-        let painter = Rc::new(OverlayPainter::new(ports.screen.clone(), ports.writer.clone(), ports.clock.clone()));
+        let painter = Rc::new(OverlayPainter::new(
+            ports.screen.clone(),
+            ports.writer.clone(),
+            ports.clock.clone(),
+        ));
         let requester = Rc::new(CompletionRequester::new(
             ports.engine.clone(),
             ports.screen.clone(),
@@ -65,10 +69,14 @@ impl SessionUseCases {
             painter.clone(),
         ));
         let handle_keystrokes = HandleKeystrokesUseCase::new(keystroke_handler.clone());
-        let apply_completion_result =
-            ApplyCompletionResultUseCase::new(ports.clock.clone(), painter.clone(), keystroke_handler.clone());
+        let apply_completion_result = ApplyCompletionResultUseCase::new(
+            ports.clock.clone(),
+            painter.clone(),
+            keystroke_handler.clone(),
+        );
         let apply_llm_ghost_text = ApplyLlmGhostTextUseCase::new(painter.clone());
-        let resize_terminal = ResizeTerminalUseCase::new(ports.screen.clone(), ports.shell, ports.clock.clone());
+        let resize_terminal =
+            ResizeTerminalUseCase::new(ports.screen.clone(), ports.shell, ports.clock.clone());
         let handle_shell_exit = HandleShellExitUseCase::new(ports.clock.clone());
         let handle_timer_tick = HandleTimerTickUseCase::new(
             ports.engine.clone(),
@@ -79,7 +87,8 @@ impl SessionUseCases {
             poller.clone(),
             keystroke_handler.clone(),
         );
-        let apply_terminal_background = ApplyTerminalBackgroundUseCase::new(ports.screen.clone(), ports.themes);
+        let apply_terminal_background =
+            ApplyTerminalBackgroundUseCase::new(ports.screen.clone(), ports.themes);
         let end_session = EndSessionUseCase::new(
             ports.screen.clone(),
             ports.writer.clone(),

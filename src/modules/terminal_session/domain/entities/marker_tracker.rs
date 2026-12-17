@@ -1,4 +1,6 @@
-use crate::modules::history::domain::entities::history_entry::{HistoryEntry, HistoryEntryPrimitives};
+use crate::modules::history::domain::entities::history_entry::{
+    HistoryEntry, HistoryEntryPrimitives,
+};
 use crate::modules::shared::domain::value_objects::shell::Shell;
 use crate::modules::terminal_session::domain::value_objects::cell_tag::CellTag;
 use crate::modules::terminal_session::domain::value_objects::deferred_marker::DeferredMarker;

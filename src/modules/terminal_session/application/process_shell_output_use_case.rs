@@ -63,9 +63,13 @@ impl ProcessShellOutputUseCase {
 
     fn handle(&self, session: &mut TerminalSession, event: ShellEvent) {
         match &event {
-            ShellEvent::NewCommand(Some(entry)) => self.parts.engine.command_finished(entry.clone()),
+            ShellEvent::NewCommand(Some(entry)) => {
+                self.parts.engine.command_finished(entry.clone())
+            }
             ShellEvent::CommandEnded => self.parts.engine.command_ended(), // NoHistory: the end-of-command reset, nothing recorded
-            ShellEvent::DirectoryChanged(directory) => self.parts.working_directory.change_to(directory),
+            ShellEvent::DirectoryChanged(directory) => {
+                self.parts.working_directory.change_to(directory)
+            }
             ShellEvent::NewCommand(None) | ShellEvent::PreExec => {}
         }
         if session.on_shell_event(&event, self.parts.clock.now_instant()) {
@@ -80,7 +84,9 @@ mod tests {
     use crate::modules::completion::domain::value_objects::suggestion::Suggestion;
     use crate::modules::shared::application::ports::clock::{Clock, FixedClock};
     use crate::modules::specs::domain::value_objects::suggestion_kind::SuggestionKind;
-    use crate::modules::terminal_session::application::ports::completion_engine::{CompletionEngineCall, PanickingCompletionEngine};
+    use crate::modules::terminal_session::application::ports::completion_engine::{
+        CompletionEngineCall, PanickingCompletionEngine,
+    };
     use crate::modules::terminal_session::application::ports::terminal_screen::TerminalScreen;
     use crate::modules::terminal_session::application::shell_output_feeder::ShellOutputFeeder;
     use crate::modules::terminal_session::application::test_fixtures::{
@@ -121,7 +127,9 @@ mod tests {
             let now = self.harness.clock.now_instant();
             let mut body = Vec::new();
             let (splitter, tracker) = self.harness.session.output_parts();
-            let events = self.feeder.feed(splitter, tracker, output.as_bytes(), &mut body);
+            let events = self
+                .feeder
+                .feed(splitter, tracker, output.as_bytes(), &mut body);
             for event in events {
                 self.harness.session.on_shell_event(&event, now);
             }
@@ -137,11 +145,16 @@ mod tests {
         fn menu_shown_for_the_line(&mut self, items: Vec<Suggestion>) {
             let h = &mut self.harness;
             let state = h.screen.state();
-            let extracted = h.session.tracker().edit_buffer_context().and_then(|context| h.screen.edit_buffer(&context));
+            let extracted = h
+                .session
+                .tracker()
+                .edit_buffer_context()
+                .and_then(|context| h.screen.edit_buffer(&context));
             h.session.refresh(&state, extracted, h.clock.now_instant());
             let buffer = h.session.sent().expect("a request was sent").0.to_string();
             let reply = comp(&buffer, 1, items).with_request_id(h.session.request_id());
-            h.session.apply_completion(reply.clone(), h.clock.now_instant());
+            h.session
+                .apply_completion(reply.clone(), h.clock.now_instant());
             h.session.apply_completion(reply, h.clock.now_instant());
         }
 
@@ -162,7 +175,10 @@ mod tests {
     }
 
     fn cherry_pick_and_checkout() -> Vec<Suggestion> {
-        ["cherry-pick", "checkout"].iter().map(|name| item(name, SuggestionKind::Subcommand, "ch")).collect()
+        ["cherry-pick", "checkout"]
+            .iter()
+            .map(|name| item(name, SuggestionKind::Subcommand, "ch"))
+            .collect()
     }
 
     fn at(secs: u64) -> SystemTime {
@@ -170,7 +186,9 @@ mod tests {
     }
 
     fn position(haystack: &[u8], needle: &str) -> Option<usize> {
-        haystack.windows(needle.len()).position(|window| window == needle.as_bytes())
+        haystack
+            .windows(needle.len())
+            .position(|window| window == needle.as_bytes())
     }
 
     #[test]
@@ -185,10 +203,17 @@ mod tests {
 
         scene.harness.output(b"\x08\x1b[K");
 
-        let names: Vec<_> = scene.harness.journal.events().split_off(writes_before).iter().map(|event| match event {
-            Io::Stdout(_) => "stdout",
-            Io::ShellInput(_) => "shell",
-        }).collect();
+        let names: Vec<_> = scene
+            .harness
+            .journal
+            .events()
+            .split_off(writes_before)
+            .iter()
+            .map(|event| match event {
+                Io::Stdout(_) => "stdout",
+                Io::ShellInput(_) => "shell",
+            })
+            .collect();
         // The batch, then what the replayed key does: it draws the menu again and writes to the shell.
         assert_eq!(names, ["stdout", "stdout", "shell"]);
     }
@@ -197,15 +222,26 @@ mod tests {
     fn should_send_command_finished_before_the_session_context_and_settings() {
         let id = SessionId::new("abc".to_string()).unwrap();
         let contexts = Rc::new(InMemorySessionContextRepository::default());
-        contexts.save_modified_at(&SessionContext::new(id.clone(), HashMap::new(), None, 0), at(7));
+        contexts.save_modified_at(
+            &SessionContext::new(id.clone(), HashMap::new(), None, 0),
+            at(7),
+        );
         let mut scene = Scene::on(TerminalSessionHarness::with_session_contexts(id, contexts));
-        scene.harness.live_settings.set(settings(r#"{"inline.enabled": false}"#), at(5));
+        scene
+            .harness
+            .live_settings
+            .set(settings(r#"{"inline.enabled": false}"#), at(5));
         scene.shell_prints_prompt_and_echo("ls");
         scene.shell_prints("\r\n\x1b]697;PreExec\x07");
 
-        scene.harness.output(format!("{PROMPT}\x1b]697;NewCmd={SID}\x07").as_bytes());
+        scene
+            .harness
+            .output(format!("{PROMPT}\x1b]697;NewCmd={SID}\x07").as_bytes());
 
-        assert_eq!(scene.engine_told(), ["CommandFinished", "ApplySessionContext", "ApplySettings"]);
+        assert_eq!(
+            scene.engine_told(),
+            ["CommandFinished", "ApplySessionContext", "ApplySettings"]
+        );
     }
 
     #[test]
@@ -214,7 +250,9 @@ mod tests {
         scene.shell_prints_prompt_and_echo("ls -l");
         scene.shell_prints("\r\n\x1b]697;PreExec\x07");
 
-        scene.harness.output(format!("{PROMPT}\x1b]697;NewCmd={SID}\x07").as_bytes());
+        scene
+            .harness
+            .output(format!("{PROMPT}\x1b]697;NewCmd={SID}\x07").as_bytes());
 
         let finished: Vec<_> = scene
             .harness
@@ -239,7 +277,10 @@ mod tests {
         scene.harness.output(b"\x1b[?1049l");
 
         assert_eq!(
-            (shown_on_the_alternate_screen, scene.harness.session.menu().has_items()),
+            (
+                shown_on_the_alternate_screen,
+                scene.harness.session.menu().has_items()
+            ),
             (true, false)
         );
     }
@@ -255,12 +296,18 @@ mod tests {
         clock.advance(Duration::from_millis(2));
         harness.session.settle_resize_if_due(clock.now_instant());
 
-        assert!(!harness.session.take_repaint(&harness.screen.state()), "the quiet time is not over");
+        assert!(
+            !harness.session.take_repaint(&harness.screen.state()),
+            "the quiet time is not over"
+        );
     }
 
     #[test]
     fn should_take_the_clear_after_the_refresh() {
-        let mut scene = Scene::on(TerminalSessionHarness::with_engine("{}", Rc::new(PanickingCompletionEngine)));
+        let mut scene = Scene::on(TerminalSessionHarness::with_engine(
+            "{}",
+            Rc::new(PanickingCompletionEngine),
+        ));
         scene.shell_prints_prompt_and_echo("git ch");
         scene.menu_shown_for_the_line(cherry_pick_and_checkout());
         scene.harness.redraw();
@@ -286,15 +333,24 @@ mod tests {
         scene.menu_shown_for_the_line(cherry_pick_and_checkout());
         scene.harness.session.resize_applied(clock.now_instant());
         clock.advance(RESIZE_DEBOUNCE);
-        scene.harness.session.settle_resize_if_due(clock.now_instant());
+        scene
+            .harness
+            .session
+            .settle_resize_if_due(clock.now_instant());
 
         scene.harness.output(b"");
 
         let writes = scene.harness.journal.events();
-        let [Io::Stdout(written)] = &writes[..] else { panic!("{writes:?}") };
+        let [Io::Stdout(written)] = &writes[..] else {
+            panic!("{writes:?}")
+        };
         let repaint = position(written, "git");
         let frame = position(written, "erry-pick");
-        assert!(repaint.is_some() && frame.is_some() && repaint < frame, "{:?}", String::from_utf8_lossy(written));
+        assert!(
+            repaint.is_some() && frame.is_some() && repaint < frame,
+            "{:?}",
+            String::from_utf8_lossy(written)
+        );
     }
 
     #[test]
@@ -341,7 +397,8 @@ mod tests {
         let req = h.session.request_id();
         h.redraw_prompt("git ch");
         assert_eq!(
-            h.session.request_id(), req,
+            h.session.request_id(),
+            req,
             "the unchanged line is not re-requested (its reply would show the menu)"
         );
         h.input(b"\r");
@@ -392,7 +449,10 @@ mod tests {
         h.prompt("");
         let req = h.session.request_id();
         h.output(b"\r\n  git ch");
-        assert_eq!((h.session.request_id(), h.session.edit_buffer().cloned()), (req, None));
+        assert_eq!(
+            (h.session.request_id(), h.session.edit_buffer().cloned()),
+            (req, None)
+        );
         // fzf exits; the widget redraws the prompt and the line.
         h.output(format!("\r\x1b[J\x1b[A\x1b]697;StartPrompt\x07$ \x1b]697;EndPrompt\x07\x1b]697;NewCmd={SID}\x07git ch").as_bytes());
         assert_eq!(h.session.sent().map(|(b, _)| b), Some("git ch"));
@@ -445,6 +505,9 @@ mod tests {
 
         scene.harness.output(b"\x1b]697;Dir=/work\x07");
 
-        assert_eq!(scene.harness.ports.working_directory.current(), Some(PathBuf::from("/work")));
+        assert_eq!(
+            scene.harness.ports.working_directory.current(),
+            Some(PathBuf::from("/work"))
+        );
     }
 }

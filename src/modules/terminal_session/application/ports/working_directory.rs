@@ -21,7 +21,9 @@ pub(crate) struct InMemoryWorkingDirectory {
 #[cfg(test)]
 impl InMemoryWorkingDirectory {
     pub(crate) fn new(directory: Option<PathBuf>) -> Self {
-        InMemoryWorkingDirectory { directory: RefCell::new(directory) }
+        InMemoryWorkingDirectory {
+            directory: RefCell::new(directory),
+        }
     }
 }
 

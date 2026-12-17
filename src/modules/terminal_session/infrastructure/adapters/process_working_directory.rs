@@ -50,14 +50,18 @@ mod tests {
     fn should_stay_where_it_is_when_the_directory_cannot_be_entered() {
         let before = ProcessWorkingDirectory.current();
 
-        ProcessWorkingDirectory.change_to(Path::new("/tabsmith-test-directory-that-does-not-exist"));
+        ProcessWorkingDirectory
+            .change_to(Path::new("/tabsmith-test-directory-that-does-not-exist"));
 
         assert_eq!(ProcessWorkingDirectory.current(), before);
     }
 
     fn move_and_report(target: &Path) {
         ProcessWorkingDirectory.change_to(target);
-        print!("\ncwd={}\n", ProcessWorkingDirectory.current().unwrap().display());
+        print!(
+            "\ncwd={}\n",
+            ProcessWorkingDirectory.current().unwrap().display()
+        );
     }
 
     /// Runs `test` alone in a copy of this test binary told to move into `target`; the directory it then reports.

@@ -702,7 +702,10 @@ fn should_report_the_directory_the_shell_moved_to() {
 
     let effects = send(&mut t, "Dir=/work");
 
-    assert_eq!(effects.events(), [ShellEvent::DirectoryChanged(PathBuf::from("/work"))]);
+    assert_eq!(
+        effects.events(),
+        [ShellEvent::DirectoryChanged(PathBuf::from("/work"))]
+    );
 }
 
 #[test]
