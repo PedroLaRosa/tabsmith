@@ -29,7 +29,7 @@ use crate::modules::terminal_session::application::ports::terminal_screen::Termi
 #[cfg(test)]
 use crate::modules::terminal_session::application::ports::terminal_writer::CapturingTerminalWriter;
 #[cfg(test)]
-use crate::modules::terminal_session::application::ports::working_directory::FixedWorkingDirectory;
+use crate::modules::terminal_session::application::ports::working_directory::InMemoryWorkingDirectory;
 #[cfg(test)]
 use crate::modules::terminal_session::application::ports::wrapped_shell::CapturingWrappedShell;
 #[cfg(test)]
@@ -267,7 +267,7 @@ impl TerminalSessionHarness {
             live_settings: live_settings.clone(),
             session_contexts,
             themes: Rc::new(InMemoryThemeRepository::default()),
-            working_directory: Rc::new(FixedWorkingDirectory::new(std::env::current_dir().ok())),
+            working_directory: Rc::new(InMemoryWorkingDirectory::new(std::env::current_dir().ok())),
             clock: clock.clone(),
         };
         let use_cases = use_cases_over(ports.clone());

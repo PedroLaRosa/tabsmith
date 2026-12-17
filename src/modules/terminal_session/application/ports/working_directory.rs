@@ -14,19 +14,19 @@ pub(crate) trait WorkingDirectory {
 
 /// Test double: the directory it was given, until it is changed.
 #[cfg(test)]
-pub(crate) struct FixedWorkingDirectory {
+pub(crate) struct InMemoryWorkingDirectory {
     directory: RefCell<Option<PathBuf>>,
 }
 
 #[cfg(test)]
-impl FixedWorkingDirectory {
+impl InMemoryWorkingDirectory {
     pub(crate) fn new(directory: Option<PathBuf>) -> Self {
-        FixedWorkingDirectory { directory: RefCell::new(directory) }
+        InMemoryWorkingDirectory { directory: RefCell::new(directory) }
     }
 }
 
 #[cfg(test)]
-impl WorkingDirectory for FixedWorkingDirectory {
+impl WorkingDirectory for InMemoryWorkingDirectory {
     fn current(&self) -> Option<PathBuf> {
         self.directory.borrow().clone()
     }
@@ -42,7 +42,7 @@ mod tests {
 
     #[test]
     fn should_report_the_directory_it_was_given() {
-        let directory = FixedWorkingDirectory::new(Some(PathBuf::from("/work")));
+        let directory = InMemoryWorkingDirectory::new(Some(PathBuf::from("/work")));
 
         let current = directory.current();
 
@@ -51,7 +51,7 @@ mod tests {
 
     #[test]
     fn should_report_none_when_it_has_none() {
-        let directory = FixedWorkingDirectory::new(None);
+        let directory = InMemoryWorkingDirectory::new(None);
 
         let current = directory.current();
 
