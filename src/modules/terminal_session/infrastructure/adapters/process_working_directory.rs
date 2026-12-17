@@ -46,6 +46,15 @@ mod tests {
         assert_eq!(reported, Some(target));
     }
 
+    #[test]
+    fn should_stay_where_it_is_when_the_directory_cannot_be_entered() {
+        let before = ProcessWorkingDirectory.current();
+
+        ProcessWorkingDirectory.change_to(Path::new("/tabsmith-test-directory-that-does-not-exist"));
+
+        assert_eq!(ProcessWorkingDirectory.current(), before);
+    }
+
     fn move_and_report(target: &Path) {
         ProcessWorkingDirectory.change_to(target);
         print!("\ncwd={}\n", ProcessWorkingDirectory.current().unwrap().display());

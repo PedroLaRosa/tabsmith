@@ -479,3 +479,17 @@ fn should_report_the_exit_once_the_child_exited_and_the_output_had_ended() {
         (0, true, false, 7, false)
     );
 }
+
+#[test]
+fn should_keep_the_ghost_text_and_not_poll_the_files_when_the_shell_changes_directory() {
+    let start = Instant::now();
+    let mut session = session_at_prompt("{}");
+    session.refresh(&screen(), line("git sta"), start);
+    session.expect_llm_reply(session.request_id());
+    session.accept_llm_reply(session.request_id(), Some("tus".into()));
+    let before = session.ghost_text(false, &screen());
+
+    let polls = session.on_shell_event(&ShellEvent::DirectoryChanged("/work".into()), start);
+
+    assert_eq!((polls, session.ghost_text(false, &screen())), (false, before));
+}
