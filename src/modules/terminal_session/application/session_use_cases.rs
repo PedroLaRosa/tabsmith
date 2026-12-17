@@ -45,7 +45,7 @@ impl SessionUseCases {
         let requester = Rc::new(CompletionRequester::new(
             ports.engine.clone(),
             ports.screen.clone(),
-            ports.working_directory,
+            ports.working_directory.clone(),
             ports.clock.clone(),
         ));
         let poller = Rc::new(SessionFilePoller::new(
@@ -98,6 +98,7 @@ impl SessionUseCases {
             painter: painter.clone(),
             poller: poller.clone(),
             handler: keystroke_handler.clone(),
+            working_directory: ports.working_directory,
         });
         SessionUseCases {
             #[cfg(test)]

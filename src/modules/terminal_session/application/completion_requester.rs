@@ -74,6 +74,7 @@ mod tests {
     use crate::modules::terminal_session::application::shell_output_feeder::ShellOutputFeeder;
     use crate::modules::terminal_session::application::test_fixtures::{TerminalSessionHarness, SID};
     use std::cell::Cell;
+    use std::path::Path;
     use std::sync::mpsc::{self, Receiver};
 
     /// The directory of the process that counts how often it was asked.
@@ -87,6 +88,8 @@ mod tests {
             self.asked.set(self.asked.get() + 1);
             self.directory.clone()
         }
+
+        fn change_to(&self, _directory: &Path) {}
     }
 
     /// A session at a bash prompt over the real screen, with the requester under test on a clock that stands still.

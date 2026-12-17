@@ -5,6 +5,7 @@ use crate::modules::terminal_session::application::overlay_painter::OverlayPaint
 use crate::modules::terminal_session::application::ports::completion_engine::CompletionEngine;
 use crate::modules::terminal_session::application::ports::terminal_screen::TerminalScreen;
 use crate::modules::terminal_session::application::ports::terminal_writer::TerminalWriter;
+use crate::modules::terminal_session::application::ports::working_directory::WorkingDirectory;
 use crate::modules::terminal_session::application::session_file_poller::SessionFilePoller;
 use crate::modules::terminal_session::application::shell_output_feeder::ShellOutputFeeder;
 use crate::modules::terminal_session::domain::entities::terminal_session::TerminalSession;
@@ -23,6 +24,7 @@ pub(crate) struct ProcessShellOutputParts {
     pub(crate) painter: Rc<OverlayPainter>,
     pub(crate) poller: Rc<SessionFilePoller>,
     pub(crate) handler: Rc<KeystrokeHandler>,
+    pub(crate) working_directory: Rc<dyn WorkingDirectory>,
 }
 
 /// A batch of the shell's output arrives (SPEC 4.5): the screen takes it, the events of the whole batch are handled,
@@ -63,7 +65,8 @@ impl ProcessShellOutputUseCase {
         match &event {
             ShellEvent::NewCommand(Some(entry)) => self.parts.engine.command_finished(entry.clone()),
             ShellEvent::CommandEnded => self.parts.engine.command_ended(), // NoHistory: the end-of-command reset, nothing recorded
-            ShellEvent::NewCommand(None) | ShellEvent::PreExec | ShellEvent::DirectoryChanged(_) => {}
+            ShellEvent::DirectoryChanged(directory) => self.parts.working_directory.change_to(directory),
+            ShellEvent::NewCommand(None) | ShellEvent::PreExec => {}
         }
         if session.on_shell_event(&event, self.parts.clock.now_instant()) {
             self.parts.poller.poll(session);
@@ -89,6 +92,7 @@ mod tests {
     use crate::modules::terminal_session::domain::value_objects::session_id::SessionId;
     use std::collections::HashMap;
     use std::panic::{catch_unwind, AssertUnwindSafe};
+    use std::path::PathBuf;
     use std::rc::Rc;
     use std::sync::Arc;
     use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -433,5 +437,14 @@ mod tests {
         h.session.set_redraw_until(Some(Instant::now()));
         h.tick();
         assert!(!h.session.menu().has_items());
+    }
+
+    #[test]
+    fn should_move_the_wrapper_into_the_directory_the_shell_moved_to() {
+        let mut scene = Scene::new();
+
+        scene.harness.output(b"\x1b]697;Dir=/work\x07");
+
+        assert_eq!(scene.harness.ports.working_directory.current(), Some(PathBuf::from("/work")));
     }
 }
