@@ -210,7 +210,7 @@ Not in the table: `icon_assets` (the embedded PNGs, from Amazon Q and simple-ico
 | `ShellMarker` / `OutputPiece` | VO | A parsed OSC 697 marker (total parse; each key keeps its own trimming; `Ignored` for empty values, unknown keys and the keys that set nothing) / what the splitter cuts a PTY batch into: bytes, a marker string, a window name. | marker strings, `Piece` |
 | `MarkerTracker` | Entity | Prompt/command cycle from markers: cwd, shell, pid, exit code, integration lock, pending commands, deferral. Driven by the application: it takes the parsed marker, the cursor column and the wall-clock seconds, and answers with `MarkerEffects`. | `tracker::Tracker` state |
 | `MarkerEffects` / `MarkerReaction` | VO | What one tracker step asks of its caller: the screen commands to apply now, in order, and the events to hand on after the batch / `Handled`, or `EditBufferNeeded` (the `PreExec` handshake). | |
-| `ShellEvent` | VO | `NewCommand(Option<HistoryEntry>)`, `CommandEnded`, `PreExec`. | `tracker::Event` |
+| `ShellEvent` | VO | `NewCommand(Option<HistoryEntry>)`, `CommandEnded`, `PreExec`, `DirectoryChanged(PathBuf)`. | `tracker::Event` |
 | `EditBuffer` | VO | + private fields; `cursor` is a byte offset; `at_prompt` means the cursor is on the command line, not `MarkerTracker::at_prompt`. | `Extracted` |
 | `EditBufferContext` | VO | What reading the command line off the screen needs of the tracker (open cycle, shell, line start, list view, pwsh prompts, three colours), borrowed. | the `Tracker` fields `extract` read |
 | `ShellSuggestionColor` | VO | Colours the shell uses for its own autosuggestion. | `SuggestionColor` |
@@ -234,7 +234,7 @@ Not in the table: `icon_assets` (the embedded PNGs, from Amazon Q and simple-ico
 | `TerminalWriter` / `WrappedShell` | Port | The user's terminal (stdout) / the wrapped shell's input and window size. | `emit`, `write_stdout`, `sink` / `writer`, `master` |
 | `GeneratorProcessReaper` / `TerminalModes` | Port | Kills generator processes still running at the end / restores the terminal modes. | `kill_live_children` / `modes.restore` |
 | `LiveSettings` (`LenientLiveSettings`) | Port | The settings a running session follows: the file's modification time and the lenient load (defaults and a warning when they cannot be loaded). | `load_or_defaults`, `settings_mtime` |
-| `WorkingDirectory` (`ProcessWorkingDirectory`) | Port | The wrapper process's own directory, read at every request. | `std::env::current_dir()` in `Session::cwd` |
+| `WorkingDirectory` (`ProcessWorkingDirectory`) | Port | The wrapper process's own directory, read at every request and moved to the shell's when it changes (SPEC 5.1 `Dir=`). | `std::env::current_dir()` in `Session::cwd` |
 | `AlacrittyTerminalScreen` / `OutputFilter` | Adapter | The headless alacritty model (2000 lines of scrollback), its long-lived parser, the output filter and the session's ONE overlay renderer / filters the bytes written to the real terminal (keyboard-protocol upgrades, scroll region, open strings, held UTF-8). | `types::Model` + `Tracker::{proc, filter}` / `OutFilter` |
 | `StdoutTerminalWriter`, `PtyWrappedShell`, `ConsoleTerminalModes`, `GeneratorProcessBridge` (bootstrap) | Adapter | The port implementations. | |
 | `ShellOutputFeeder` | Application service | Feeds one PTY batch through the splitter, the tracker and the screen in stream order and returns the events. | `Tracker::feed` |

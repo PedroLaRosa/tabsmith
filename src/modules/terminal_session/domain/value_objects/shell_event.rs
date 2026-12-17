@@ -10,6 +10,6 @@ pub(crate) enum ShellEvent {
     CommandEnded,
     /// A command started: hide menu + ghost, cancel the insertion lock.
     PreExec,
-    /// The shell reported a directory other than the last one: the wrapper follows it (SPEC §5.1.1).
+    /// The shell reported a directory other than the last one: the wrapper follows it (SPEC §5.1, `Dir=`).
     DirectoryChanged(PathBuf),
 }
