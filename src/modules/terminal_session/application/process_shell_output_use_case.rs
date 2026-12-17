@@ -63,7 +63,7 @@ impl ProcessShellOutputUseCase {
         match &event {
             ShellEvent::NewCommand(Some(entry)) => self.parts.engine.command_finished(entry.clone()),
             ShellEvent::CommandEnded => self.parts.engine.command_ended(), // NoHistory: the end-of-command reset, nothing recorded
-            ShellEvent::NewCommand(None) | ShellEvent::PreExec => {}
+            ShellEvent::NewCommand(None) | ShellEvent::PreExec | ShellEvent::DirectoryChanged(_) => {}
         }
         if session.on_shell_event(&event, self.parts.clock.now_instant()) {
             self.parts.poller.poll(session);

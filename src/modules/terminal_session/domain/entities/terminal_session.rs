@@ -337,13 +337,14 @@ impl TerminalSession {
                 self.sent = None;
             }
             ShellEvent::PreExec => self.menu.error_reset(),
+            ShellEvent::DirectoryChanged(_) => return false,
         }
         self.echo.reset();
         self.ghost.reset();
         self.lock = None;
         match event {
             ShellEvent::NewCommand(_) | ShellEvent::CommandEnded => true,
-            ShellEvent::PreExec => false,
+            ShellEvent::PreExec | ShellEvent::DirectoryChanged(_) => false,
         }
     }
 

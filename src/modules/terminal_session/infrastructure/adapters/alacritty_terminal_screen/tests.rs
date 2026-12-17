@@ -1133,7 +1133,7 @@ fn windows_deferral_fifo() {
     assert!(rig.tracker.deferred().is_empty());
     assert_eq!(
         (rig.tracker.cycle(), &rig.events[..]),
-        (Some(1), &[ShellEvent::NewCommand(None)][..])
+        (Some(1), &[ShellEvent::DirectoryChanged("/x".into()), ShellEvent::NewCommand(None)][..])
     );
     feed(&mut rig, "ls");
     assert_eq!(buf(&rig), ("ls".into(), 2));
@@ -1190,6 +1190,7 @@ fn describe_event(e: &ShellEvent) -> String {
         }
         ShellEvent::CommandEnded => "CommandEnded".into(),
         ShellEvent::PreExec => "PreExec".into(),
+        ShellEvent::DirectoryChanged(directory) => format!("DirectoryChanged({directory:?})"),
     }
 }
 

@@ -695,3 +695,12 @@ fn should_report_the_context_of_the_open_cycle_with_the_reported_pwsh_prompts() 
         )
     );
 }
+
+#[test]
+fn should_report_the_directory_the_shell_moved_to() {
+    let mut t = tracker(Some(Shell::Zsh), false);
+
+    let effects = send(&mut t, "Dir=/work");
+
+    assert_eq!(effects.events(), [ShellEvent::DirectoryChanged(PathBuf::from("/work"))]);
+}

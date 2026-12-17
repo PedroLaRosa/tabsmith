@@ -6,7 +6,7 @@
   tags= row0:0..4=tabsmith:p
 #1 in="\u{1b}]697;Dir=/x\u{1b}\\"
   out=
-  events=[]
+  events=["DirectoryChanged(\"/x\")"]
   at_prompt=false preexec=false cycle=None cwd=Some("/x")
   extract=None
   tags= row0:0..4=tabsmith:p
