@@ -25,7 +25,12 @@ impl CompletionRequester {
         working_directory: Rc<dyn WorkingDirectory>,
         clock: Arc<dyn Clock + Send + Sync>,
     ) -> Self {
-        CompletionRequester { engine, screen, working_directory, clock }
+        CompletionRequester {
+            engine,
+            screen,
+            working_directory,
+            clock,
+        }
     }
 
     /// Re-reads the command line and requests completions when it changed (SPEC §4.5; held while insertion-locked).
@@ -70,10 +75,15 @@ mod tests {
     use crate::modules::dropdown::domain::value_objects::key_action::KeyAction;
     use crate::modules::shared::application::ports::clock::FixedClock;
     use crate::modules::shared::domain::value_objects::shell::Shell;
-    use crate::modules::terminal_session::application::ports::completion_engine::{CompletionEngineCall, RecordingCompletionEngine};
+    use crate::modules::terminal_session::application::ports::completion_engine::{
+        CompletionEngineCall, RecordingCompletionEngine,
+    };
     use crate::modules::terminal_session::application::shell_output_feeder::ShellOutputFeeder;
-    use crate::modules::terminal_session::application::test_fixtures::{TerminalSessionHarness, SID};
+    use crate::modules::terminal_session::application::test_fixtures::{
+        TerminalSessionHarness, SID,
+    };
     use std::cell::Cell;
+    use std::path::Path;
     use std::sync::mpsc::{self, Receiver};
 
     /// The directory of the process that counts how often it was asked.
@@ -87,6 +97,8 @@ mod tests {
             self.asked.set(self.asked.get() + 1);
             self.directory.clone()
         }
+
+        fn change_to(&self, _directory: &Path) {}
     }
 
     /// A session at a bash prompt over the real screen, with the requester under test on a clock that stands still.
@@ -114,7 +126,13 @@ mod tests {
                 clock.clone(),
             );
             let feeder = ShellOutputFeeder::new(harness.screen.clone(), clock);
-            Scene { harness, requester, feeder, engine_calls, process_directory }
+            Scene {
+                harness,
+                requester,
+                feeder,
+                engine_calls,
+                process_directory,
+            }
         }
 
         /// The shell prints `output`, markers and all; nothing is requested.
@@ -122,7 +140,9 @@ mod tests {
             let now = self.harness.clock.now_instant();
             let mut body = Vec::new();
             let (splitter, tracker) = self.harness.session.output_parts();
-            let events = self.feeder.feed(splitter, tracker, output.as_bytes(), &mut body);
+            let events = self
+                .feeder
+                .feed(splitter, tracker, output.as_bytes(), &mut body);
             for event in events {
                 self.harness.session.on_shell_event(&event, now);
             }
@@ -175,9 +195,28 @@ mod tests {
         let requests = scene.requests();
         let sent: Vec<_> = requests
             .iter()
-            .map(|r| (r.id, r.buffer.as_str(), r.cursor, r.cwd.as_path(), r.shell, r.history_mode))
+            .map(|r| {
+                (
+                    r.id,
+                    r.buffer.as_str(),
+                    r.cursor,
+                    r.cwd.as_path(),
+                    r.shell,
+                    r.history_mode,
+                )
+            })
             .collect();
-        assert_eq!(sent, [(1, "git ch", 6, std::path::Path::new("/work"), Shell::Bash, false)]);
+        assert_eq!(
+            sent,
+            [(
+                1,
+                "git ch",
+                6,
+                std::path::Path::new("/work"),
+                Shell::Bash,
+                false
+            )]
+        );
     }
 
     #[test]
@@ -199,7 +238,10 @@ mod tests {
 
         scene.refresh();
 
-        assert_eq!((scene.requests().len(), scene.process_directory.asked.get()), (1, 0));
+        assert_eq!(
+            (scene.requests().len(), scene.process_directory.asked.get()),
+            (1, 0)
+        );
     }
 
     #[test]
@@ -223,7 +265,13 @@ mod tests {
 
         scene.refresh();
 
-        assert_eq!((scene.harness.session.menu().has_items(), scene.requests().len()), (false, 1));
+        assert_eq!(
+            (
+                scene.harness.session.menu().has_items(),
+                scene.requests().len()
+            ),
+            (false, 1)
+        );
     }
 
     #[test]
@@ -232,19 +280,29 @@ mod tests {
         scene.shell_prints_prompt_and_echo("git ch");
         scene.refresh();
         scene.engine_replies_with_items();
-        scene.harness.session.run_menu_action(KeyAction::ToggleHistoryMode);
+        scene
+            .harness
+            .session
+            .run_menu_action(KeyAction::ToggleHistoryMode);
         scene.shell_prints("e");
 
         scene.refresh();
 
-        let modes: Vec<_> = scene.requests().into_iter().map(|r| r.history_mode).collect();
+        let modes: Vec<_> = scene
+            .requests()
+            .into_iter()
+            .map(|r| r.history_mode)
+            .collect();
         assert_eq!(modes, [false, true]);
     }
 
     #[test]
     fn should_read_no_command_line_on_the_alternate_screen() {
         let mut scene = Scene::new(None);
-        scene.harness.screen.pass_through(b"\x1b[?1049h", &mut Vec::new());
+        scene
+            .harness
+            .screen
+            .pass_through(b"\x1b[?1049h", &mut Vec::new());
         scene.shell_prints_prompt_and_echo("git ch");
 
         scene.refresh();

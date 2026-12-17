@@ -1,12 +1,14 @@
 use crate::modules::completion::domain::test_fixtures::{comp, item};
 use crate::modules::completion::domain::value_objects::completion_result::CompletionResult;
 use crate::modules::completion::domain::value_objects::suggestion::Suggestion;
+use crate::modules::settings::infrastructure::adapters::json_file_settings_repository::JsonFileSettingsRepository;
 use crate::modules::shared::domain::value_objects::data_directory::DataDirectory;
 use crate::modules::shared::infrastructure::testing::fixture_log::assert_matches_fixture;
 use crate::modules::shared::infrastructure::testing::temp_dir::TempDir;
 use crate::modules::specs::domain::value_objects::suggestion_kind::SuggestionKind;
-use crate::modules::settings::infrastructure::adapters::json_file_settings_repository::JsonFileSettingsRepository;
-use crate::modules::terminal_session::application::test_fixtures::{subs, ScenarioLog, TerminalSessionHarness, SID};
+use crate::modules::terminal_session::application::test_fixtures::{
+    subs, ScenarioLog, TerminalSessionHarness, SID,
+};
 use crate::modules::terminal_session::infrastructure::adapters::lenient_live_settings::LenientLiveSettings;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -20,22 +22,36 @@ struct Rig {
 
 impl Rig {
     fn new(settings_json: &str) -> Rig {
-        Rig { h: TerminalSessionHarness::new(settings_json), log: ScenarioLog::new() }
+        Rig {
+            h: TerminalSessionHarness::new(settings_json),
+            log: ScenarioLog::new(),
+        }
     }
 
     fn read_settings_from(&mut self, temp_dir: &TempDir) {
-        let live_settings = Rc::new(LenientLiveSettings::new(Rc::new(JsonFileSettingsRepository::new(
-            DataDirectory::new(Some(temp_dir.path().to_path_buf()), None),
-        ))));
+        let live_settings = Rc::new(LenientLiveSettings::new(Rc::new(
+            JsonFileSettingsRepository::new(DataDirectory::new(
+                Some(temp_dir.path().to_path_buf()),
+                None,
+            )),
+        )));
         self.h.rewire(|ports| ports.live_settings = live_settings);
     }
 
     fn note(&mut self, step: &str) {
-        self.log.note(step, &self.h.written(), &self.h.sent(), &self.h.engine_calls());
+        self.log.note(
+            step,
+            &self.h.written(),
+            &self.h.sent(),
+            &self.h.engine_calls(),
+        );
     }
 
     fn finish(self, fixture: &str) {
-        assert_matches_fixture(&format!("terminal_session/characterisation/{fixture}.log"), self.log.text());
+        assert_matches_fixture(
+            &format!("terminal_session/characterisation/{fixture}.log"),
+            self.log.text(),
+        );
     }
 
     fn prompt(&mut self, text: &str) {
@@ -48,7 +64,8 @@ impl Rig {
 
     fn reply_error(&mut self, buffer: &str, cursor: usize) {
         let request = self.h.session.request_id();
-        self.h.complete(CompletionResult::error(request, buffer.into(), cursor));
+        self.h
+            .complete(CompletionResult::error(request, buffer.into(), cursor));
     }
 
     fn reply_loading(&mut self, buffer: &str, items: Vec<Suggestion>) {
@@ -114,13 +131,18 @@ fn should_skip_an_identical_frame_across_the_completion_and_llm_use_cases() {
     let mut harness = TerminalSessionHarness::new("{}");
     harness.prompt("git ch");
     harness.reply(subs("ch"), None);
-    harness.session.expect_llm_reply(harness.session.request_id());
+    harness
+        .session
+        .expect_llm_reply(harness.session.request_id());
     let frame_drawn_for_the_reply = !harness.written().is_empty();
     harness.clear_written();
 
     harness.llm_reply(harness.session.request_id(), None);
 
-    assert_eq!((frame_drawn_for_the_reply, harness.written().is_empty()), (true, true));
+    assert_eq!(
+        (frame_drawn_for_the_reply, harness.written().is_empty()),
+        (true, true)
+    );
 }
 
 #[test]
@@ -145,7 +167,10 @@ fn should_draw_and_insert_when_typing_with_a_menu_exactly_as_at_the_phase_9_star
 fn should_ring_the_bell_before_the_frame_and_write_the_line_last_exactly_as_at_the_phase_9_start() {
     let mut rig = Rig::new(r#"{"autocomplete.keybindings.tab": "insertCommonPrefix"}"#);
     rig.prompt("git ");
-    let items = ["add", "branch"].iter().map(|n| item(n, SuggestionKind::Subcommand, "")).collect();
+    let items = ["add", "branch"]
+        .iter()
+        .map(|n| item(n, SuggestionKind::Subcommand, ""))
+        .collect();
     rig.reply(items, None);
     rig.note("menu for 'git '");
     rig.input(b"\tx");
@@ -216,7 +241,10 @@ fn should_accept_the_ghost_whole_and_by_word_exactly_as_at_the_phase_9_start() {
 fn should_keep_an_insertion_in_the_basis_until_it_is_echoed_exactly_as_at_the_phase_9_start() {
     let mut rig = Rig::new("{}");
     rig.prompt("git chec");
-    let items = ["checkout", "checkout-index"].iter().map(|n| item(n, SuggestionKind::Subcommand, "chec")).collect();
+    let items = ["checkout", "checkout-index"]
+        .iter()
+        .map(|n| item(n, SuggestionKind::Subcommand, "chec"))
+        .collect();
     rig.reply(items, Some("kout feature-login"));
     rig.note("menu and ghost");
     rig.input(b"\t");
@@ -278,7 +306,11 @@ fn should_reload_the_settings_and_the_theme_from_the_file_exactly_as_at_the_phas
     rig.prompt("git ch");
     rig.reply(subs("ch"), None);
     rig.note("menu");
-    std::fs::write(temp_dir.path().join("settings.json"), r#"{"autocomplete.theme":"light","autocomplete.height":2}"#).unwrap();
+    std::fs::write(
+        temp_dir.path().join("settings.json"),
+        r#"{"autocomplete.theme":"light","autocomplete.height":2}"#,
+    )
+    .unwrap();
     rig.poke_poll_due();
     rig.tick();
     rig.note("settings file appeared: reload, theme, redraw");

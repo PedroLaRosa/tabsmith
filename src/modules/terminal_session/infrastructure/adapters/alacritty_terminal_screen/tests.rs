@@ -1,10 +1,10 @@
 use super::*;
 use crate::modules::completion::domain::test_fixtures::{comp, item};
 use crate::modules::dropdown::domain::entities::menu::Menu;
+use crate::modules::settings::domain::value_objects::settings::Settings;
 use crate::modules::shared::application::ports::clock::FixedClock;
 use crate::modules::shared::domain::value_objects::shell::Shell;
 use crate::modules::shared::infrastructure::testing::fixture_log::assert_matches_fixture;
-use crate::modules::settings::domain::value_objects::settings::Settings;
 use crate::modules::specs::domain::value_objects::suggestion_kind::SuggestionKind;
 use crate::modules::terminal_session::application::shell_output_feeder::ShellOutputFeeder;
 use crate::modules::terminal_session::domain::entities::marker_splitter::MarkerSplitter;
@@ -355,12 +355,9 @@ fn setup(cols: usize, rows: usize, shell: Shell) -> Rig {
 
 fn feed(rig: &mut Rig, s: &str) -> Vec<u8> {
     let mut out = Vec::new();
-    let events = rig.feeder.feed(
-        &mut rig.splitter,
-        &mut rig.tracker,
-        s.as_bytes(),
-        &mut out,
-    );
+    let events = rig
+        .feeder
+        .feed(&mut rig.splitter, &mut rig.tracker, s.as_bytes(), &mut out);
     rig.events.extend(events);
     out
 }
@@ -527,10 +524,7 @@ fn extract_ignores_rprompt() {
 #[test]
 fn extract_ps2_multiline() {
     let mut rig = setup(40, 5, Shell::Zsh);
-    feed(
-        &mut rig,
-        &format!("{}echo 'a\r\n{SP}> {EP}b", prompt("% ")),
-    );
+    feed(&mut rig, &format!("{}echo 'a\r\n{SP}> {EP}b", prompt("% ")));
     assert_eq!(buf(&rig), ("echo 'a\nb".into(), 9));
     // Cursor back on the first line: the PS2 row below still counts.
     feed(&mut rig, "\x1b[A\x1b[4G");
@@ -606,10 +600,7 @@ fn extract_ghost_after_cursor_vs_typed_grey() {
         &format!("{}ls\x1b[3m -Force\x1b[0m\x1b[7D", prompt("PS> ")),
     );
     let e = rig.edit_buffer().unwrap();
-    assert_eq!(
-        (e.buffer(), e.cursor(), e.shell_ghost()),
-        ("ls", 2, true)
-    );
+    assert_eq!((e.buffer(), e.cursor(), e.shell_ghost()), ("ls", 2, true));
 }
 
 #[test]
@@ -742,16 +733,9 @@ fn submitted_line_drops_shell_output_before_preexec() {
         "echo !!"
     );
     // A line the shell rewrote on Enter (fish abbreviation, PS2 loop) is taken from the screen.
+    assert_eq!(finish(&mut rig, "git checkout", "gco"), "git checkout");
     assert_eq!(
-        finish(&mut rig, "git checkout", "gco"),
-        "git checkout"
-    );
-    assert_eq!(
-        finish(
-            &mut rig,
-            &format!("echo 'a\r\n{SP}> {EP}b'"),
-            "echo 'a\nb'"
-        ),
+        finish(&mut rig, &format!("echo 'a\r\n{SP}> {EP}b'"), "echo 'a\nb'"),
         "echo 'a\nb'"
     );
 }
@@ -785,27 +769,21 @@ fn bash_redraw_of_the_prompt_alone_keeps_the_line() {
     assert_eq!(buf(&rig), ("git che".into(), 7));
     // A two-line prompt: only its last line is redrawn, without StartPrompt; it is still the prompt.
     let mut rig = setup(40, 5, Shell::Bash);
-    feed(
-        &mut rig,
-        &format!("{SP}repo\r\n[I]> {EP}{}git ch", nc()),
-    );
+    feed(&mut rig, &format!("{SP}repo\r\n[I]> {EP}{}git ch", nc()));
     feed(&mut rig, &format!("\r[N]> {EP}{}\x1b[5C", nc()));
     let e = rig.edit_buffer().unwrap();
-    assert_eq!(
-        (e.buffer(), e.cursor(), e.at_prompt()),
-        ("git ch", 5, true)
-    );
+    assert_eq!((e.buffer(), e.cursor(), e.at_prompt()), ("git ch", 5, true));
     // A finished command's cells are not taken over by the next prompt.
-    feed(
-        &mut rig,
-        &format!("\r\n{}{}", osc("PreExec"), prompt("$ ")),
-    );
+    feed(&mut rig, &format!("\r\n{}{}", osc("PreExec"), prompt("$ ")));
     assert_eq!(buf(&rig), (String::new(), 0));
 }
 
 #[test]
 fn at_prompt_only_on_the_command_line() {
-    let at = |rig: &Rig| rig.edit_buffer().map(|e| (e.buffer().to_string(), e.at_prompt()));
+    let at = |rig: &Rig| {
+        rig.edit_buffer()
+            .map(|e| (e.buffer().to_string(), e.at_prompt()))
+    };
     let mut rig = setup(40, 12, Shell::Zsh);
     // R4-7: fzf Ctrl-T after typed text draws its query row below the line (no wrap, no prompt).
     feed(
@@ -840,17 +818,17 @@ fn at_prompt_only_on_the_command_line() {
     assert_eq!(at(&rig).map(|e| e.1), Some(true));
     // pwsh: PSReadLine's ContinuationPrompt (drawn after EndPrompt) starts a line of the command too.
     let mut rig = setup(40, 8, Shell::Pwsh);
-    feed(
-        &mut rig,
-        &format!("{}ls |\r\n>> git ch", prompt("PS> ")),
-    );
+    feed(&mut rig, &format!("{}ls |\r\n>> git ch", prompt("PS> ")));
     assert_eq!(at(&rig), Some(("ls |\ngit ch".into(), true)));
 }
 
 #[test]
 fn soft_wrap_redrawn_with_crlf_is_still_the_line() {
     // fish redraws a wrapped line after an edit on its first row: up to the margin, then CRLF (no WRAPLINE).
-    let at = |rig: &Rig| rig.edit_buffer().map(|e| (e.buffer().to_string(), e.at_prompt()));
+    let at = |rig: &Rig| {
+        rig.edit_buffer()
+            .map(|e| (e.buffer().to_string(), e.at_prompt()))
+    };
     let mut rig = setup(20, 8, Shell::Fish);
     feed(
         &mut rig,
@@ -875,7 +853,10 @@ fn soft_wrap_redrawn_with_crlf_is_still_the_line() {
 #[test]
 fn prompt_ending_in_a_newline_is_at_the_prompt() {
     // r4-newline-terminated-prompt-no-menu: PS1 ends in `\n`, so the line's row holds no prompt cell.
-    let at = |rig: &Rig| rig.edit_buffer().map(|e| (e.buffer().to_string(), e.at_prompt()));
+    let at = |rig: &Rig| {
+        rig.edit_buffer()
+            .map(|e| (e.buffer().to_string(), e.at_prompt()))
+    };
     let mut rig = setup(20, 12, Shell::Zsh);
     // The prompt's own line wraps too.
     feed(
@@ -930,10 +911,7 @@ fn prompt_drawn_without_markers_is_at_the_prompt() {
         ),
     );
     let e = rig.edit_buffer().unwrap();
-    assert_eq!(
-        (e.buffer(), e.cursor(), e.at_prompt()),
-        ("git ch", 6, true)
-    );
+    assert_eq!((e.buffer(), e.cursor(), e.at_prompt()), ("git ch", 6, true));
     // The same after a command ran.
     feed(
         &mut rig,
@@ -993,9 +971,8 @@ fn transient_prompt_before_preexec_keeps_the_submitted_line() {
 #[test]
 fn nested_shell_prompt_keeps_outer_command_running() {
     let mut rig = setup(40, 8, Shell::Fish);
-    let at = |pid: u32, exit: u32| {
-        precmd(&[&format!("PID={pid}"), &format!("ExitCode={exit}")], "> ")
-    };
+    let at =
+        |pid: u32, exit: u32| precmd(&[&format!("PID={pid}"), &format!("ExitCode={exit}")], "> ");
     let run = |rig: &mut Rig, cmd: &str, then: String| {
         feed(
             rig,
@@ -1081,10 +1058,7 @@ fn pwsh_list_view_rows_not_in_buffer() {
     feed(&mut rig, &screen);
     assert_ne!(buf(&rig).0, "git ch");
     let mut rig = setup(20, 6, Shell::Pwsh);
-    feed(
-        &mut rig,
-        &format!("{}{screen}", osc("PwshListView=1")),
-    );
+    feed(&mut rig, &format!("{}{screen}", osc("PwshListView=1")));
     assert!(rig.tracker.pwsh_list_view());
     assert_eq!(buf(&rig), ("git ch".into(), 6));
     feed(&mut rig, &osc("PwshListView=0"));
@@ -1133,7 +1107,13 @@ fn windows_deferral_fifo() {
     assert!(rig.tracker.deferred().is_empty());
     assert_eq!(
         (rig.tracker.cycle(), &rig.events[..]),
-        (Some(1), &[ShellEvent::NewCommand(None)][..])
+        (
+            Some(1),
+            &[
+                ShellEvent::DirectoryChanged("/x".into()),
+                ShellEvent::NewCommand(None)
+            ][..]
+        )
     );
     feed(&mut rig, "ls");
     assert_eq!(buf(&rig), ("ls".into(), 2));
@@ -1190,6 +1170,7 @@ fn describe_event(e: &ShellEvent) -> String {
         }
         ShellEvent::CommandEnded => "CommandEnded".into(),
         ShellEvent::PreExec => "PreExec".into(),
+        ShellEvent::DirectoryChanged(directory) => format!("DirectoryChanged({directory:?})"),
     }
 }
 
@@ -1204,9 +1185,14 @@ fn transcript<S: AsRef<str>>(rig: &mut Rig, chunks: &[S]) -> String {
             .iter()
             .map(describe_event)
             .collect();
-        let extract = rig
-            .edit_buffer()
-            .map(|e| (e.buffer().to_string(), e.cursor(), e.shell_ghost(), e.at_prompt()));
+        let extract = rig.edit_buffer().map(|e| {
+            (
+                e.buffer().to_string(),
+                e.cursor(),
+                e.shell_ghost(),
+                e.at_prompt(),
+            )
+        });
         log += &format!(
             "#{i} in={chunk:?}\n  out={}\n  events={events:?}\n  at_prompt={} preexec={} cycle={:?} cwd={:?}\n  extract={extract:?}\n  tags={}\n",
             out.escape_ascii(),
