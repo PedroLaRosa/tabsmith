@@ -121,12 +121,7 @@ impl MarkerTracker {
             }
             ShellMarker::OscLock(id) if id == self.session_id.as_str() => self.osc_lock = true,
             ShellMarker::OscUnlock(id) if id == self.session_id.as_str() => self.osc_lock = false,
-            ShellMarker::Dir(path) => {
-                if self.cwd.as_ref() != Some(&path) {
-                    effects.push_event(ShellEvent::DirectoryChanged(path.clone()));
-                }
-                self.cwd = Some(path);
-            }
+            ShellMarker::Dir(path) => self.track_directory(path, &mut effects),
             ShellMarker::ExitCode(code) => self.exit_code = code,
             ShellMarker::Shell(name) => {
                 self.shell = Shell::from_name(&name);
@@ -255,6 +250,13 @@ impl MarkerTracker {
 
     pub(crate) fn set_submitted(&mut self, line: Option<String>) {
         self.submitted = line;
+    }
+
+    fn track_directory(&mut self, path: PathBuf, effects: &mut MarkerEffects) {
+        if self.cwd.as_ref() != Some(&path) {
+            effects.push_event(ShellEvent::DirectoryChanged(path.clone()));
+        }
+        self.cwd = Some(path);
     }
 
     fn end_prompt(&mut self, effects: &mut MarkerEffects) {
