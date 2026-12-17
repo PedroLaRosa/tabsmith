@@ -704,3 +704,13 @@ fn should_report_the_directory_the_shell_moved_to() {
 
     assert_eq!(effects.events(), [ShellEvent::DirectoryChanged(PathBuf::from("/work"))]);
 }
+
+#[test]
+fn should_not_report_the_directory_again_when_the_shell_stays_in_it() {
+    let mut t = tracker(Some(Shell::Zsh), false);
+    send(&mut t, "Dir=/work");
+
+    let effects = send(&mut t, "Dir=/work");
+
+    assert_eq!(effects.events(), []);
+}

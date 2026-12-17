@@ -122,7 +122,9 @@ impl MarkerTracker {
             ShellMarker::OscLock(id) if id == self.session_id.as_str() => self.osc_lock = true,
             ShellMarker::OscUnlock(id) if id == self.session_id.as_str() => self.osc_lock = false,
             ShellMarker::Dir(path) => {
-                effects.push_event(ShellEvent::DirectoryChanged(path.clone()));
+                if self.cwd.as_ref() != Some(&path) {
+                    effects.push_event(ShellEvent::DirectoryChanged(path.clone()));
+                }
                 self.cwd = Some(path);
             }
             ShellMarker::ExitCode(code) => self.exit_code = code,
