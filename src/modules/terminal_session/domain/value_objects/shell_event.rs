@@ -1,4 +1,5 @@
 use crate::modules::history::domain::entities::history_entry::HistoryEntry;
+use std::path::PathBuf;
 
 /// What the wrapper must react to after a batch.
 #[derive(Debug, PartialEq)]
@@ -9,4 +10,6 @@ pub(crate) enum ShellEvent {
     CommandEnded,
     /// A command started: hide menu + ghost, cancel the insertion lock.
     PreExec,
+    /// The shell reported a directory other than the last one: the wrapper follows it (SPEC §5.1, `Dir=`).
+    DirectoryChanged(PathBuf),
 }

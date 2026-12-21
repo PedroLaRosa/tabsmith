@@ -761,7 +761,7 @@ decides: the screen adapter does the tagging (`AlacrittyTerminalScreen::apply` �
 | `NoHistory` | no; ignored while `preexec` | Apply deferred markers first; `no_history = true`: the next PreExec records a blank command (D36). |
 | `OSCLock=<sid>` | – | If sid == ours → `osc_lock = true`. |
 | `OSCUnlock=<sid>` | – | If sid == ours → `osc_lock = false`. |
-| `Dir=<path>` | yes | `cwd = path` (untrimmed; used for generators; tabsmith does **not** `chdir` itself). |
+| `Dir=<path>` | yes | `cwd = path` (untrimmed; used for generators). When `path` differs from the last `cwd` (or is the first): event `ShellEvent::DirectoryChanged(path)`, on which the wrapper `chdir`s itself to `path` (`WorkingDirectory::change_to`). The wrapper is the foreground process of the user's pty, so tmux's `#{pane_current_path}` and terminals that open a new tab "in the same directory" read its directory, not the shell's. A directory it cannot enter (gone, or a nested shell's on another host) leaves it where it is. |
 | `ExitCode=<i32>` | yes | stored; applied to the commands the next `NewCmd` finishes. |
 | `Shell=<name>` | yes | `shell` (name and parsed `Shell`). |
 | `PID=<i32>` | yes | `pid` (keys the pending stack). |
@@ -788,6 +788,8 @@ The wrapper's reaction to the events is in §7.1 (`TerminalSession::on_shell_eve
 to the engine (`CompletionEngine::command_finished` / `command_ended`, i.e. `EngineMessage::CommandFinished` /
 `CommandEnded`), then calls `on_shell_event`: `NewCommand(Some(entry))` is how a finished command reaches
 `history.jsonl` (§3.5), `CommandEnded` only resets the engine's end-of-command state, nothing recorded (§4.3).
+`DirectoryChanged(path)` goes to `WorkingDirectory::change_to(path)` instead; `on_shell_event` leaves menu, ghost text,
+echo and lock as they are and polls no file.
 
 #### 5.1.1 Splitter (stateful, before the VT parser)
 

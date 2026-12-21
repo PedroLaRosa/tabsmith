@@ -23,10 +23,14 @@ use crate::modules::terminal_session::domain::entities::marker_tracker::MarkerTr
 use crate::modules::terminal_session::domain::entities::reload_watch::ReloadWatch;
 use crate::modules::terminal_session::domain::entities::resize_debounce::ResizeDebounce;
 use crate::modules::terminal_session::domain::entities::shell_exit::ShellExit;
-use crate::modules::terminal_session::domain::services::insertion_reconciler::{expected_buffer, insertion_bytes};
+use crate::modules::terminal_session::domain::services::insertion_reconciler::{
+    expected_buffer, insertion_bytes,
+};
 use crate::modules::terminal_session::domain::services::key_router;
 use crate::modules::terminal_session::domain::services::render_guard;
-use crate::modules::terminal_session::domain::services::session_deadlines::{self, REDRAW_GRACE, SPINNER_TICK};
+use crate::modules::terminal_session::domain::services::session_deadlines::{
+    self, REDRAW_GRACE, SPINNER_TICK,
+};
 use crate::modules::terminal_session::domain::value_objects::completion_query::CompletionQuery;
 use crate::modules::terminal_session::domain::value_objects::edit_buffer::EditBuffer;
 use crate::modules::terminal_session::domain::value_objects::key_event::KeyEvent;
@@ -275,8 +279,11 @@ impl TerminalSession {
             .as_ref()
             .map(InsertionLock::expected)
             .or(self.edit_buffer.as_ref().map(EditBuffer::buffer));
-        self.echo
-            .consume_echo(base, new.as_ref().map(EditBuffer::buffer), self.lock.is_some());
+        self.echo.consume_echo(
+            base,
+            new.as_ref().map(EditBuffer::buffer),
+            self.lock.is_some(),
+        );
         self.edit_buffer = new;
         if let Some(lock) = &mut self.lock {
             let shown = self.edit_buffer.as_ref().map(EditBuffer::buffer);
@@ -307,7 +314,12 @@ impl TerminalSession {
             self.echo.forget_pending(); // nothing stale left for held keys to act on
             return None;
         }
-        Some(CompletionQuery::new(self.request, buffer, cursor, self.menu.history_mode()))
+        Some(CompletionQuery::new(
+            self.request,
+            buffer,
+            cursor,
+            self.menu.history_mode(),
+        ))
     }
 
     /// A batch of shell output arrived: a resize in progress is still being redrawn.
@@ -337,13 +349,14 @@ impl TerminalSession {
                 self.sent = None;
             }
             ShellEvent::PreExec => self.menu.error_reset(),
+            ShellEvent::DirectoryChanged(_) => return false,
         }
         self.echo.reset();
         self.ghost.reset();
         self.lock = None;
         match event {
             ShellEvent::NewCommand(_) | ShellEvent::CommandEnded => true,
-            ShellEvent::PreExec => false,
+            ShellEvent::PreExec | ShellEvent::DirectoryChanged(_) => false,
         }
     }
 
@@ -355,8 +368,11 @@ impl TerminalSession {
         }
         self.echo.answered_by(c.request_id());
         if c.phase() == CompletionPhase::Parse || c.ghost().is_some() {
-            self.ghost
-                .replace_local(c.ghost().map(String::from).map(|g| GhostText::new(c.buffer().to_string(), g)));
+            self.ghost.replace_local(
+                c.ghost()
+                    .map(String::from)
+                    .map(|g| GhostText::new(c.buffer().to_string(), g)),
+            );
         }
         // LLM ghost: only when the local reply has no history match (SPEC §8.4). Error replies (no spec for the
         // command) too: the inline source depends on the buffer only. A mid-word cursor fails the length check.
@@ -387,7 +403,8 @@ impl TerminalSession {
     /// The LLM's reply. True when it answers the latest request that went out (the frame is to be drawn again).
     pub(crate) fn accept_llm_reply(&mut self, reply: u64, text: Option<String>) -> bool {
         let sent_buffer = self.sent.as_ref().map(|(buffer, _)| buffer.as_str());
-        self.ghost.accept_llm_reply(reply, self.request, text, sent_buffer)
+        self.ghost
+            .accept_llm_reply(reply, self.request, text, sent_buffer)
     }
 
     /// Re-ask for the current buffer: the next `refresh` sends it even though it did not change.
@@ -431,7 +448,10 @@ impl TerminalSession {
         // Two or more printable keys in one read are a paste (pwsh has no bracketed paste) or typeahead the menu was
         // not computed for: the rest of the read reaches the shell as is.
         // Off the command line (an inline TUI's rows) keys belong to the TUI, as on the alternate screen.
-        let prompt = !self.tracker.preexec() && !screen.alt_screen() && self.edit_buffer.is_some() && typed < 2;
+        let prompt = !self.tracker.preexec()
+            && !screen.alt_screen()
+            && self.edit_buffer.is_some()
+            && typed < 2;
         let facts = KeyFacts::new(KeyFactsParts {
             prompt,
             menu_intercepts: self.menu_intercepts(),
@@ -492,8 +512,15 @@ impl TerminalSession {
         if self.tracker.preexec() {
             return None;
         }
-        let from = self.menu.last().map(|c| (c.buffer().to_string(), c.cursor()));
-        let (ib, at) = from.or_else(|| self.edit_buffer.as_ref().map(|e| (e.buffer().to_string(), e.cursor())))?;
+        let from = self
+            .menu
+            .last()
+            .map(|c| (c.buffer().to_string(), c.cursor()));
+        let (ib, at) = from.or_else(|| {
+            self.edit_buffer
+                .as_ref()
+                .map(|e| (e.buffer().to_string(), e.cursor()))
+        })?;
         // Against what the shell will show, not the last batch: keys sent ahead of their echo are reconciled too.
         let cur = self.basis().unwrap_or_else(|| ib.clone());
         let bytes = insertion_bytes(ins, &ib, &cur);
@@ -640,7 +667,9 @@ impl TerminalSession {
 
     /// The buffer and cursor the latest request was sent for.
     pub(crate) fn sent(&self) -> Option<(&str, usize)> {
-        self.sent.as_ref().map(|(buffer, cursor)| (buffer.as_str(), *cursor))
+        self.sent
+            .as_ref()
+            .map(|(buffer, cursor)| (buffer.as_str(), *cursor))
     }
 
     pub(crate) fn edit_buffer(&self) -> Option<&EditBuffer> {
@@ -704,11 +733,17 @@ impl TerminalSession {
     }
 
     pub(crate) fn expire_insertion_deadline(&mut self, deadline: Instant) {
-        self.lock.as_mut().expect("an insertion lock").expire_deadline_at(deadline);
+        self.lock
+            .as_mut()
+            .expect("an insertion lock")
+            .expire_deadline_at(deadline);
     }
 
     pub(crate) fn expire_insertion_lock(&mut self, deadline: Instant, cap: Instant) {
-        self.lock.as_mut().expect("an insertion lock").expire_at(deadline, cap);
+        self.lock
+            .as_mut()
+            .expect("an insertion lock")
+            .expire_at(deadline, cap);
     }
 
     pub(crate) fn reported_exit_code(&self) -> Option<i32> {

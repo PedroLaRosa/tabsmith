@@ -1,20 +1,20 @@
 use super::*;
 use crate::modules::completion::domain::test_fixtures::{comp, item, settings};
+use crate::modules::completion::domain::value_objects::completion_result::CompletionResult;
 use crate::modules::dropdown::domain::value_objects::key::Key;
 use crate::modules::dropdown::domain::value_objects::key_code::KeyCode;
 use crate::modules::dropdown::domain::value_objects::modifiers::Modifiers;
 use crate::modules::specs::domain::value_objects::suggestion_kind::SuggestionKind;
-use crate::modules::terminal_session::domain::value_objects::key_route::KeyRoute;
-use crate::modules::completion::domain::value_objects::completion_result::CompletionResult;
 use crate::modules::terminal_session::domain::entities::insertion_lock::INSERT_LOCK;
-use crate::modules::terminal_session::domain::value_objects::completion_query::CompletionQuery;
-use crate::modules::terminal_session::domain::value_objects::screen_state::ScreenStateParts;
 use crate::modules::terminal_session::domain::services::session_deadlines::REDRAW_GRACE;
-use crate::modules::terminal_session::domain::value_objects::shell_event::ShellEvent;
-use crate::modules::terminal_session::domain::value_objects::shell_marker::ShellMarker;
 use crate::modules::terminal_session::domain::services::session_deadlines::{
     EXIT_GRACE, FILE_POLL, RESIZE_DEBOUNCE, SPINNER_TICK,
 };
+use crate::modules::terminal_session::domain::value_objects::completion_query::CompletionQuery;
+use crate::modules::terminal_session::domain::value_objects::key_route::KeyRoute;
+use crate::modules::terminal_session::domain::value_objects::screen_state::ScreenStateParts;
+use crate::modules::terminal_session::domain::value_objects::shell_event::ShellEvent;
+use crate::modules::terminal_session::domain::value_objects::shell_marker::ShellMarker;
 
 const SID: &str = "0123456789abcdef0123456789abcdef";
 
@@ -78,7 +78,10 @@ fn should_prefer_the_shell_the_tracker_saw_over_the_one_the_wrapper_launched() {
     };
 
     assert_eq!(
-        (session_with(None).shell(), session_with(Some(Shell::Fish)).shell()),
+        (
+            session_with(None).shell(),
+            session_with(Some(Shell::Fish)).shell()
+        ),
         (Shell::Zsh, Shell::Fish)
     );
 }
@@ -93,7 +96,10 @@ fn should_open_the_late_probe_window_until_a_cursor_report_closes_it() {
     let after = session.late_probe_open(start + LATE_PROBE);
     session.probe_cursor_reported();
 
-    assert_eq!((inside, after, session.late_probe_until()), (true, false, None));
+    assert_eq!(
+        (inside, after, session.late_probe_until()),
+        (true, false, None)
+    );
 }
 
 #[test]
@@ -150,8 +156,10 @@ fn should_wake_for_each_source_of_a_deadline_on_its_own() {
         })
         .collect();
 
-    let expected: Vec<(&str, Option<Instant>)> =
-        sources.iter().map(|(name, _, wake)| (*name, Some(*wake))).collect();
+    let expected: Vec<(&str, Option<Instant>)> = sources
+        .iter()
+        .map(|(name, _, wake)| (*name, Some(*wake)))
+        .collect();
     assert_eq!(woken, expected);
 }
 
@@ -161,7 +169,10 @@ fn should_ask_for_a_changed_line_with_the_next_request_id() {
 
     let query = session.refresh(&screen(), line("git ch"), Instant::now());
 
-    assert_eq!(query, Some(CompletionQuery::new(1, "git ch".into(), 6, false)));
+    assert_eq!(
+        query,
+        Some(CompletionQuery::new(1, "git ch".into(), 6, false))
+    );
 }
 
 #[test]
@@ -181,7 +192,10 @@ fn should_count_a_blank_line_as_a_request_but_ask_nothing_and_reset_the_menu() {
 
     let query = session.refresh(&screen(), line(" "), Instant::now());
 
-    assert_eq!((query, session.request_id(), session.menu().has_items()), (None, 2, false));
+    assert_eq!(
+        (query, session.request_id(), session.menu().has_items()),
+        (None, 2, false)
+    );
 }
 
 #[test]
@@ -211,11 +225,16 @@ fn should_see_no_command_line_when_the_cursor_is_off_it() {
 
 // slow_echo_keeps_the_insertion_in_the_basis, at the aggregate: no sleeping, the instants are given.
 #[test]
-fn should_keep_an_insertion_in_the_basis_while_the_shell_echoes_nothing_and_release_it_at_the_cap() {
+fn should_keep_an_insertion_in_the_basis_while_the_shell_echoes_nothing_and_release_it_at_the_cap()
+{
     let start = Instant::now();
     let mut session = session_at_prompt("{}");
     session.refresh(&screen(), line("git chec"), start);
-    session.lock = Some(InsertionLock::new(start, "git checkout".into(), "git chec".into()));
+    session.lock = Some(InsertionLock::new(
+        start,
+        "git checkout".into(),
+        "git chec".into(),
+    ));
 
     let held = session.refresh(&screen(), line("git chec"), start + INSERT_LOCK);
     let basis = session.basis();
@@ -239,7 +258,12 @@ fn should_not_act_on_an_empty_line_before_the_prompt_redraw_grace_is_over() {
     let after_grace = session.refresh(&screen(), line(""), start + REDRAW_GRACE);
 
     assert_eq!(
-        (within_grace, requests_within_grace, after_grace, session.request_id()),
+        (
+            within_grace,
+            requests_within_grace,
+            after_grace,
+            session.request_id()
+        ),
         (None, 1, None, 2)
     );
 }
@@ -279,17 +303,24 @@ fn should_not_poll_the_files_for_a_command_that_starts() {
 
 // llm_ghost_requested_for_commands_without_spec, at the aggregate.
 #[test]
-fn should_schedule_the_llm_request_for_an_error_reply_with_the_cursor_at_the_end_and_not_mid_word() {
+fn should_schedule_the_llm_request_for_an_error_reply_with_the_cursor_at_the_end_and_not_mid_word()
+{
     let start = Instant::now();
     let mut session = session_at_prompt(
         r#"{"inline.source": "mock", "inline.profiles.mock": {"provider": "openai", "model": "m", "base_url": "http://127.0.0.1:9/v1"}}"#,
     );
     session.refresh(&screen(), line("zzzcmd foo"), start);
 
-    session.apply_completion(CompletionResult::error(session.request_id(), "zzzcmd foo".into(), 10), start);
+    session.apply_completion(
+        CompletionResult::error(session.request_id(), "zzzcmd foo".into(), 10),
+        start,
+    );
     let at_end = session.llm_due_at();
     session.cancel_llm_schedule();
-    session.apply_completion(CompletionResult::error(session.request_id(), "zzzcmd foo".into(), 3), start);
+    session.apply_completion(
+        CompletionResult::error(session.request_id(), "zzzcmd foo".into(), 3),
+        start,
+    );
 
     assert_eq!((at_end.is_some(), session.llm_due_at()), (true, None));
 }
@@ -359,7 +390,9 @@ fn should_draw_the_llm_ghost_text_of_the_current_request_behind_the_local_one() 
     let after_an_empty_reply = session.ghost_text(false, &screen());
     session.accept_llm_reply(request, Some("tus".into()));
     session.apply_completion(
-        comp("git sta", 1, vec![]).with_request_id(request).with_ghost(Some("sh".into())),
+        comp("git sta", 1, vec![])
+            .with_request_id(request)
+            .with_ghost(Some("sh".into())),
         start,
     );
     let with_a_local_ghost_text = session.ghost_text(false, &screen());
@@ -394,19 +427,32 @@ fn should_hold_enter_behind_an_unmodelled_backspace_until_its_reply_came() {
     session.refresh(&screen(), line("git che"), start);
     for _ in 0..2 {
         // the first reply after a reset only arms the menu
-        session.apply_completion(comp("git che", 1, subcommands("che")).with_request_id(1), start);
+        session.apply_completion(
+            comp("git che", 1, subcommands("che")).with_request_id(1),
+            start,
+        );
     }
     session.forward_key(&Key::new(KeyCode::Backspace, Modifiers::default()));
 
-    let route = session.route_key(&Key::new(KeyCode::Enter, Modifiers::default()), 0, &screen());
+    let route = session.route_key(
+        &Key::new(KeyCode::Enter, Modifiers::default()),
+        0,
+        &screen(),
+    );
     session.hold_keys(b"\r", start);
     let before_the_reply = session.release_held_keys(start);
     session.refresh(&screen(), line("git ch"), start);
     let latest = session.request_id();
-    session.apply_completion(comp("git ch", 1, subcommands("ch")).with_request_id(latest), start);
+    session.apply_completion(
+        comp("git ch", 1, subcommands("ch")).with_request_id(latest),
+        start,
+    );
     let after_the_reply = session.release_held_keys(start);
 
-    assert_eq!((route, before_the_reply, after_the_reply), (KeyRoute::Hold, None, Some(b"\r".to_vec())));
+    assert_eq!(
+        (route, before_the_reply, after_the_reply),
+        (KeyRoute::Hold, None, Some(b"\r".to_vec()))
+    );
 }
 
 #[test]
@@ -415,16 +461,30 @@ fn should_tick_the_spinner_only_while_a_reply_is_loading() {
     let judged_at = start + Duration::from_secs(1);
     let mut session = session_at_prompt("{}");
     session.refresh(&screen(), line("git ch"), start);
-    session.apply_completion(comp("git ch", 1, vec![]).with_request_id(1).with_loading(true), start);
+    session.apply_completion(
+        comp("git ch", 1, vec![])
+            .with_request_id(1)
+            .with_loading(true),
+        start,
+    );
 
     let before_the_tick = session.tick_spinner(start, judged_at);
     let while_loading = session.tick_spinner(start + SPINNER_TICK, judged_at);
     let frame_while_loading = session.spinner_frame();
-    session.apply_completion(comp("git ch", 1, vec![]).with_request_id(1), start + SPINNER_TICK);
+    session.apply_completion(
+        comp("git ch", 1, vec![]).with_request_id(1),
+        start + SPINNER_TICK,
+    );
     let once_loaded = session.tick_spinner(start + SPINNER_TICK * 2, judged_at);
 
     assert_eq!(
-        (before_the_tick, while_loading, frame_while_loading, once_loaded, session.spinner_frame()),
+        (
+            before_the_tick,
+            while_loading,
+            frame_while_loading,
+            once_loaded,
+            session.spinner_frame()
+        ),
         (false, true, 1, false, 1)
     );
 }
@@ -436,7 +496,10 @@ fn should_take_the_llm_request_once_its_debounce_ran_out() {
         r#"{"inline.source": "mock", "inline.profiles.mock": {"provider": "openai", "model": "m", "base_url": "http://127.0.0.1:9/v1"}}"#,
     );
     session.refresh(&screen(), line("zzzcmd foo"), start);
-    session.apply_completion(CompletionResult::error(session.request_id(), "zzzcmd foo".into(), 10), start);
+    session.apply_completion(
+        CompletionResult::error(session.request_id(), "zzzcmd foo".into(), 10),
+        start,
+    );
     let due = session.llm_due_at().expect("the debounce was armed");
 
     let too_early = session.take_due_llm_request(due - Duration::from_millis(1));
@@ -475,7 +538,30 @@ fn should_report_the_exit_once_the_child_exited_and_the_output_had_ended() {
     let waits_for_more_output = session.child_exited(7, start);
 
     assert_eq!(
-        (before_any_report, waits_for_the_child, waits_for_more_output, session.exit_code(), session.exit_grace_over(start)),
+        (
+            before_any_report,
+            waits_for_the_child,
+            waits_for_more_output,
+            session.exit_code(),
+            session.exit_grace_over(start)
+        ),
         (0, true, false, 7, false)
+    );
+}
+
+#[test]
+fn should_keep_the_ghost_text_and_not_poll_the_files_when_the_shell_changes_directory() {
+    let start = Instant::now();
+    let mut session = session_at_prompt("{}");
+    session.refresh(&screen(), line("git sta"), start);
+    session.expect_llm_reply(session.request_id());
+    session.accept_llm_reply(session.request_id(), Some("tus".into()));
+    let before = session.ghost_text(false, &screen());
+
+    let polls = session.on_shell_event(&ShellEvent::DirectoryChanged("/work".into()), start);
+
+    assert_eq!(
+        (polls, session.ghost_text(false, &screen())),
+        (false, before)
     );
 }

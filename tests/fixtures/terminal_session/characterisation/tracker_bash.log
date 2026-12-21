@@ -1,6 +1,6 @@
 #0 in="\u{1b}]697;Shell=bash\u{1b}\\\u{1b}]697;PID=7\u{1b}\\\u{1b}]697;Dir=/work\u{1b}\\"
   out=
-  events=[]
+  events=["DirectoryChanged(\"/work\")"]
   at_prompt=false preexec=false cycle=None cwd=Some("/work")
   extract=None
   tags=
